@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="Zephyr Desktop Workbench">
+  <defs>
+    <filter id="winShadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <clipPath id="islandClip">
+      <rect x="64" y="54" width="872" height="462" rx="12"/>
+    </clipPath>
+  </defs>
+
+  <rect width="960" height="540" rx="18" fill="#0d0d10"/>
+
+  <!-- Outer desktop shell -->
+  <g filter="url(#winShadow)">
+    <rect x="16" y="16" width="928" height="508" rx="14" fill="#121216" stroke="#2e2e38" stroke-width="1"/>
+  </g>
+
+  <!-- Top L-bar (38px) -->
+  <circle cx="38" cy="35" r="5.5" fill="#ff5f57"/>
+  <circle cx="56" cy="35" r="5.5" fill="#febc2e"/>
+  <circle cx="74" cy="35" r="5.5" fill="#28c840"/>
+  <rect x="96" y="23" width="212" height="24" rx="7" fill="#18181d" stroke="#2e2e38" stroke-width="0.8"/>
+  <circle cx="110" cy="35" r="3.5" fill="#7c7ff5"/>
+  <text x="122" y="39" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#ededf3">重构工作台与三层记忆</text>
+  <rect x="874" y="24" width="54" height="22" rx="11" fill="#1d1d23" stroke="#2e2e38" stroke-width="0.8"/>
+  <text x="901" y="39" text-anchor="middle" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#a1a1ad">v0.2.0</text>
+
+  <!-- Left Icon Rail -->
+  <rect x="24" y="54" width="34" height="462" rx="10" fill="#1d1d23" stroke="#26262f" stroke-width="0.8"/>
+  <rect x="28" y="62" width="26" height="26" rx="7" fill="url(#accentGrad)"/>
+  <path d="M34 69 H48 L35 81 H48" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="29" y="98" width="24" height="24" rx="6" fill="#23232a" stroke="#2e2e38" stroke-width="0.8"/>
+  <circle cx="41" cy="110" r="4.5" fill="none" stroke="#7c7ff5" stroke-width="1.6"/>
+  <circle cx="41" cy="142" r="4.5" fill="none" stroke="#737380" stroke-width="1.5"/>
+  <circle cx="41" cy="172" r="4.5" fill="none" stroke="#737380" stroke-width="1.5"/>
+  <circle cx="41" cy="494" r="10" fill="#23244a" stroke="#3b3e82" stroke-width="1"/>
+  <text x="41" y="498" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#7c7ff5">K</text>
+
+  <!-- Floating Island -->
+  <g clip-path="url(#islandClip)">
+    <rect x="64" y="54" width="872" height="462" rx="12" fill="#18181d" stroke="#2e2e38" stroke-width="1"/>
+
+    <!-- Collapsible Workspace Sidebar -->
+    <rect x="64" y="54" width="186" height="462" fill="#1d1d23"/>
+    <line x1="250" y1="54" x2="250" y2="516" stroke="#2e2e38" stroke-width="1"/>
+
+    <text x="80" y="79" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#ededf3">Zephyr</text>
+    <rect x="196" y="66" width="40" height="18" rx="9" fill="#23244a"/>
+    <text x="216" y="78" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="600" fill="#7c7ff5">deva</text>
+
+    <!-- Workspace 1 -->
+    <text x="80" y="108" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#a1a1ad">▾  deva</text>
+    <text x="230" y="108" text-anchor="end" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#737380">2</text>
+    <rect x="74" y="117" width="166" height="32" rx="7" fill="#23232a" stroke="#2e2e38" stroke-width="0.8"/>
+    <circle cx="86" cy="133" r="3.2" fill="#7c7ff5"/>
+    <text x="96" y="137" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#ededf3">重构工作台与三层记忆</text>
+
+    <circle cx="86" cy="166" r="3.2" fill="#4ade80"/>
+    <text x="96" y="170" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a1a1ad">配置自动发版流水线</text>
+
+    <!-- Workspace 2 -->
+    <text x="80" y="206" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#a1a1ad">▸  wechatgame</text>
+    <text x="230" y="206" text-anchor="end" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#737380">1</text>
+    <circle cx="86" cy="230" r="3" fill="#737380"/>
+    <text x="96" y="234" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#737380">分包资源内存复测</text>
+
+    <!-- Recent -->
+    <text x="80" y="274" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#a1a1ad">▾  最近</text>
+    <circle cx="86" cy="298" r="3" fill="#737380"/>
+    <text x="96" y="302" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a1a1ad">梳理 Prompt Cache 策略</text>
+
+    <!-- Main Chat Column -->
+    <text x="272" y="80" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="600" fill="#ededf3">Zephyr</text>
+    <rect x="322" y="67" width="46" height="18" rx="9" fill="#1d1d23" stroke="#2e2e38" stroke-width="0.8"/>
+    <text x="345" y="79" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" fill="#a1a1ad">deva</text>
+    <line x1="250" y1="92" x2="936" y2="92" stroke="#26262f" stroke-width="1"/>
+
+    <!-- User Bubble -->
+    <rect x="292" y="108" width="352" height="44" rx="12" fill="#272730"/>
+    <text x="308" y="134" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#ededf3">并行完成三层记忆中心、对话微胶囊和无密钥备份，改完同屏给我看 Diff。</text>
+
+    <!-- Collapsed Process Fold -->
+    <rect x="272" y="166" width="198" height="24" rx="6" fill="#1d1d23" stroke="#26262f" stroke-width="0.8"/>
+    <text x="284" y="182" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a1a1ad">▸  已完成 6 个工具步骤 · 2.1s</text>
+
+    <!-- P1 Inline Memory Micro-Pill -->
+    <rect x="272" y="200" width="346" height="26" rx="13" fill="#23244a" stroke="#3b3e82" stroke-width="1"/>
+    <text x="286" y="217" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#7c7ff5">✦ 已记住</text>
+    <text x="348" y="217" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#a1a1ad">项目 · 做事方式</text>
+    <text x="444" y="217" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#ededf3">：提交信息使用中英双语格式</text>
+
+    <!-- Assistant Lead Reply -->
+    <text x="272" y="250" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" fill="#ededf3">已派出 2 位成员并行完成，改动与实时预览已挂载在右栏：</text>
+
+    <!-- Parallel Member Report Cards -->
+    <rect x="272" y="266" width="180" height="72" rx="10" fill="#23232a" stroke="#2e2e38" stroke-width="1"/>
+    <circle cx="288" cy="285" r="5" fill="#7c7ff5"/>
+    <text x="299" y="289" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#ededf3">前端 · UI</text>
+    <rect x="400" y="276" width="42" height="17" rx="8.5" fill="#142a1e"/>
+    <text x="421" y="288" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="600" fill="#4ade80">已完成</text>
+    <text x="284" y="315" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#a1a1ad">新增 P1 微胶囊与 M1 三层记忆中心</text>
+
+    <rect x="464" y="266" width="180" height="72" rx="10" fill="#23232a" stroke="#2e2e38" stroke-width="1"/>
+    <circle cx="480" cy="285" r="5" fill="#38bdf8"/>
+    <text x="491" y="289" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" font-weight="600" fill="#ededf3">后端 · IPC</text>
+    <rect x="592" y="276" width="42" height="17" rx="8.5" fill="#142a1e"/>
+    <text x="613" y="288" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="600" fill="#4ade80">已完成</text>
+    <text x="476" y="315" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#a1a1ad">统一 writeFileAtomic 与无密钥备份</text>
+
+    <!-- 6px-Inset Two-Tier Devin Composer -->
+    <rect x="272" y="422" width="372" height="78" rx="11" fill="#1e1e24" stroke="#2e2e38" stroke-width="1"/>
+    <text x="286" y="440" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#4ade80">3 files changed  +142  -18</text>
+    <rect x="560" y="428" width="76" height="19" rx="9.5" fill="#23244a" stroke="#3b3e82" stroke-width="0.8"/>
+    <text x="598" y="441" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="600" fill="#7c7ff5">⛨ 自动编辑</text>
+    <rect x="278" y="450" width="360" height="44" rx="7" fill="#23232a" stroke="#2e2e38" stroke-width="0.9"/>
+    <text x="292" y="476" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" fill="#737380">继续交代目标，或输入 @ 邀请成员、/ 调用技能…</text>
+    <circle cx="618" cy="472" r="12" fill="#7c7ff5"/>
+    <path d="M618 477 V467 M614 471 L618 467 L622 471" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Right Dock: Read-only Git Diff + Live Preview -->
+    <rect x="664" y="92" width="272" height="424" fill="#1d1d23"/>
+    <line x1="664" y1="54" x2="664" y2="516" stroke="#2e2e38" stroke-width="1"/>
+
+    <rect x="680" y="64" width="74" height="22" rx="6" fill="#23232a" stroke="#2e2e38" stroke-width="0.8"/>
+    <text x="717" y="79" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="600" fill="#ededf3">Git Diff</text>
+    <text x="786" y="79" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" fill="#737380">实时预览</text>
+
+    <text x="680" y="116" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600" fill="#ededf3">memory.ts</text>
+    <text x="920" y="116" text-anchor="end" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10" fill="#4ade80">+88  -10</text>
+
+    <rect x="680" y="128" width="240" height="122" rx="8" fill="#23232a" stroke="#2e2e38" stroke-width="0.8"/>
+    <rect x="681" y="138" width="238" height="21" fill="#2f1618"/>
+    <text x="690" y="152" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#f87171">- writeFileSync(tmp, data)</text>
+    <rect x="681" y="160" width="238" height="21" fill="#142a1e"/>
+    <text x="690" y="174" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#4ade80">+ writeFileAtomic(p, data)</text>
+    <text x="690" y="198" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#737380">  export interface ProjectMem</text>
+    <rect x="681" y="206" width="238" height="21" fill="#142a1e"/>
+    <text x="690" y="220" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="9.8" fill="#4ade80">+ listProjectMemories()</text>
+
+    <!-- Live Mermaid Preview Card inside Right Dock -->
+    <text x="680" y="280" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11" font-weight="600" fill="#ededf3">发布流水线</text>
+    <rect x="854" y="266" width="66" height="18" rx="9" fill="#112536"/>
+    <text x="887" y="278" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.5" font-weight="600" fill="#38bdf8">deva-preview</text>
+    <rect x="680" y="294" width="240" height="188" rx="10" fill="#23232a" stroke="#2e2e38" stroke-width="0.8"/>
+
+    <rect x="742" y="316" width="116" height="32" rx="8" fill="#23244a" stroke="#3b3e82" stroke-width="1"/>
+    <text x="800" y="336" text-anchor="middle" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="10.5" font-weight="600" fill="#7c7ff5">push main</text>
+    <line x1="800" y1="348" x2="800" y2="372" stroke="#737380" stroke-width="1.3"/>
+    <rect x="742" y="372" width="116" height="32" rx="8" fill="#112536" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="800" y="392" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="600" fill="#38bdf8">4 OS 打包</text>
+    <line x1="800" y1="404" x2="800" y2="428" stroke="#737380" stroke-width="1.3"/>
+    <rect x="742" y="428" width="116" height="32" rx="16" fill="#7c7ff5"/>
+    <text x="800" y="448" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.5" font-weight="600" fill="#ffffff">原子发布</text>
+  </g>
+</svg>
