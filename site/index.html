@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zephyr 风 — 一个对话，带起一支本机 AI 团队</title>
+  <meta name="description" content="运行在本机的开源桌面 AI 智能体工作台。多角色与并行成员协作、同屏 Git Diff 与 HTML/Mermaid/SVG 实时预览、三层零缓存破坏长期记忆与 ⌘K 命令面板，MIT 开源免费。" />
+  <link rel="icon" type="image/png" href="./assets/icon-32.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-128.png" />
+  <meta property="og:title" content="Zephyr 风 — 本机桌面 AI 智能体工作台" />
+  <meta property="og:description" content="多成员并行协作 · 同屏 Diff 与实时预览 · 三层长期记忆 · 分级权限与检查点回退 · MIT 开源免费" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sticky Floating Pill Navbar -->
+  <div class="nav-wrap" id="nav-wrap">
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a class="nav-brand" href="#top">
+        <img src="./assets/icon-128.png" alt="Zephyr" width="26" height="26" />
+        <span>Zephyr</span>
+        <span class="nav-platform" data-i18n="navPlatform">桌面端</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#overview" data-i18n="navOverview">总览</a>
+        <a href="#features" data-i18n="navFeatures">风起四章</a>
+        <a href="#shortcuts" data-i18n="navShortcuts">快捷键</a>
+        <a href="#install" data-i18n="navInstall">下载</a>
+        <a href="#faq" data-i18n="navFaq">常见问题</a>
+      </div>
+
+      <div class="nav-right">
+        <button type="button" class="lang-btn" id="lang-btn" aria-label="Switch language">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.25" />
+            <ellipse cx="8" cy="8" rx="2.7" ry="6.2" stroke="currentColor" stroke-width="1.1" />
+            <path d="M2 8h12" stroke="currentColor" stroke-width="1.1" />
+          </svg>
+          <span id="lang-label">EN</span>
+        </button>
+
+        <div class="nav-cta-group">
+          <a class="pill-btn pill-btn--primary pill-btn--nav" href="https://github.com/Cunninger/deva/releases" target="_blank" rel="noopener" data-i18n="navDownload">下载 v0.2</a>
+          <a class="pill-btn pill-btn--secondary pill-btn--nav" href="https://github.com/Cunninger/deva" target="_blank" rel="noopener" data-i18n="navGithub">GitHub</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <header class="hero">
+      <div class="container">
+        <h1 class="hero-wordmark">
+          <span>Zephyr</span>
+          <span class="hero-cn-glyph" aria-hidden="true">风<span class="orbit-ring"></span></span>
+        </h1>
+
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          一个对话，带起一支运行在本机的 AI 团队。从调研、分工、同屏审阅到记忆沉淀，交代目标即可安心交付。
+        </p>
+
+        <div class="hero-meta">
+          <span data-i18n="metaLicense">MIT 开源免费</span>
+          <span class="sep">·</span>
+          <span data-i18n="metaOs">macOS / Windows / Linux</span>
+          <span class="sep">·</span>
+          <span data-i18n="metaTeam">多成员并行协作</span>
+          <span class="sep">·</span>
+          <span data-i18n="metaMemory">三层长期记忆</span>
+          <span class="sep">·</span>
+          <span data-i18n="metaLocal">数据全留本机</span>
+        </div>
+
+        <div class="hero-actions">
+          <a class="pill-btn pill-btn--primary" href="https://github.com/Cunninger/deva/releases" target="_blank" rel="noopener" data-i18n="heroPrimaryCta">免费下载安装</a>
+          <a class="pill-btn pill-btn--secondary" href="https://github.com/Cunninger/deva" target="_blank" rel="noopener" data-i18n="heroSecondaryCta">浏览 GitHub 源码</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Interactive Mini Zephyr Workbench Showcase -->
+    <section class="showcase-section" id="overview">
+      <div class="container">
+        <div class="showcase-stage">
+          <div class="zp-mock" id="zp-mock" aria-label="Interactive Zephyr desktop workbench demo">
+            <div class="zp-topbar">
+              <div class="zp-lights" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <div class="zp-top-tabs">
+                <span class="zp-top-tab" id="zp-top-title">Zephyr · deva</span>
+              </div>
+              <span class="zp-top-badge" id="zp-top-badge">v0.2.0</span>
+            </div>
+
+            <div class="zp-body">
+              <div class="zp-rail" aria-hidden="true">
+                <div class="zp-rail-dot active">✦</div>
+                <div class="zp-rail-dot">◎</div>
+                <div class="zp-rail-dot">◷</div>
+                <div class="zp-rail-spacer"></div>
+                <div class="zp-rail-dot">⚙</div>
+                <div class="zp-rail-avatar">K</div>
+              </div>
+
+              <div class="zp-island">
+                <aside class="zp-sidebar" aria-hidden="true">
+                  <div class="zp-ws-group">
+                    <div class="zp-ws-head">
+                      <span>▾ deva</span>
+                      <span>2</span>
+                    </div>
+                    <div class="zp-ws-item active">
+                      <span class="zp-status-dot live"></span>
+                      <span data-i18n="sbItem1">重构工作台外壳</span>
+                    </div>
+                    <div class="zp-ws-item">
+                      <span class="zp-status-dot green"></span>
+                      <span data-i18n="sbItem2">接入三层记忆中心</span>
+                    </div>
+                  </div>
+                  <div class="zp-ws-group">
+                    <div class="zp-ws-head">
+                      <span>▸ wechatgame</span>
+                      <span>1</span>
+                    </div>
+                    <div class="zp-ws-item">
+                      <span class="zp-status-dot"></span>
+                      <span data-i18n="sbItem3">分包资源复测</span>
+                    </div>
+                  </div>
+                </aside>
+
+                <div class="zp-main">
+                  <div class="zp-canvas" id="zp-canvas"></div>
+                  <div class="zp-composer-wrap">
+                    <div class="zp-composer">
+                      <div class="zp-composer-bar" id="zp-composer-bar"></div>
+                      <div class="zp-composer-inner">
+                        <span id="zp-composer-hint" data-i18n="composerHint">继续交代目标，或输入 @ 邀请成员、/ 调用技能…</span>
+                        <button type="button" class="zp-perm-btn" id="zp-perm-btn" aria-label="Cycle permission mode"></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-bar">
+          <p class="showcase-caption" id="showcase-caption">风起成阵，各司其职而不乱</p>
+          <div class="showcase-tabs" role="tablist" aria-label="Zephyr interactive modes">
+            <button type="button" class="showcase-tab active" role="tab" aria-selected="true" data-showcase="team" data-i18n="tabTeam">协作</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-showcase="diff" data-i18n="tabDiff">审阅</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-showcase="memory" data-i18n="tabMemory">记忆</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-showcase="palette" data-i18n="tabPalette">命令</button>
+            <button type="button" class="showcase-tab" role="tab" aria-selected="false" data-showcase="armor" data-i18n="tabArmor">双角</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alternating Editorial Chapters -->
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="featuresTitle">风起四章</h2>
+          <p class="section-lede" data-i18n="featuresLede">每项能力都长在同一个桌面工作台里，克制而完整，只在需要的一刻现身。</p>
+        </div>
+
+        <!-- Chapter 1 -->
+        <article class="feature-row">
+          <div class="feature-media">
+            <img src="./assets/illust-team.jpg" alt="多角色与成员并行协作插画" loading="lazy" />
+          </div>
+          <div class="feature-copy">
+            <span class="feature-tag" data-i18n="f1Tag">第一章 · 同席成军</span>
+            <h3 data-i18n="f1Title">多成员并行与角色分工</h3>
+            <ul class="feature-list">
+              <li data-i18n="f1Li1">主角色按需拆分任务并添加成员，各自持有独立上下文与绑定文件夹</li>
+              <li data-i18n="f1Li2">内置 5 类子智能体（General、Explore、Research、Plan、fork）后台并发跑通调研</li>
+              <li data-i18n="f1Li3">双内置角色开箱即用：全能助手 Zephyr 与专精逆向/红队的小码酱</li>
+              <li data-i18n="f1Li4">输入 @ 随时请角色协助或新建成员，完成后以本人身份向主对话汇总回报</li>
+            </ul>
+          </div>
+        </article>
+
+        <svg class="arc-divider" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 30 Q 500 2 1000 30" />
+          <circle class="arc-dot" cx="260" cy="18" r="3" />
+        </svg>
+
+        <!-- Chapter 2 -->
+        <article class="feature-row reverse">
+          <div class="feature-media">
+            <img src="./assets/illust-craft.jpg" alt="同屏变更审阅与实时预览插画" loading="lazy" />
+          </div>
+          <div class="feature-copy">
+            <span class="feature-tag" data-i18n="f2Tag">第二章 · 案头明镜</span>
+            <h3 data-i18n="f2Title">同屏变更审阅与实时预览</h3>
+            <ul class="feature-list">
+              <li data-i18n="f2Li1">Devin 式 6px 内收双层输入框，下方直接汇总本轮变更文件与增删行数</li>
+              <li data-i18n="f2Li2">右栏同屏只读 Git Diff 审阅与交付物列表，无需切出窗口也能看清每一行</li>
+              <li data-i18n="f2Li3">HTML、Mermaid 与 SVG 代码块经 deva-preview 隔离沙箱对话内嵌与侧栏实时渲染</li>
+              <li data-i18n="f2Li4">支持划词「在侧边聊天中提问」无损追问，以及从任意轮次创建分支对话</li>
+            </ul>
+          </div>
+        </article>
+
+        <svg class="arc-divider" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 14 Q 500 42 1000 14" />
+          <circle class="arc-dot" cx="730" cy="26" r="3" />
+        </svg>
+
+        <!-- Chapter 3 -->
+        <article class="feature-row">
+          <div class="feature-media">
+            <img src="./assets/illust-memory.jpg" alt="三层长期记忆与零缓存破坏插画" loading="lazy" />
+          </div>
+          <div class="feature-copy">
+            <span class="feature-tag" data-i18n="f3Tag">第三章 · 风过留痕</span>
+            <h3 data-i18n="f3Title">三层记忆与零缓存破坏</h3>
+            <ul class="feature-list">
+              <li data-i18n="f3Li1">全局（关于你）、角色、项目工作区三层物理隔离，子智能体与定时任务严格只读</li>
+              <li data-i18n="f3Li2">系统提示词只留规则，条目随消息增量下发，增删记忆绝不破坏长对话 Prompt Cache</li>
+              <li data-i18n="f3Li3">对话流 P1 微胶囊实时提示记忆变更，悬停预览、弹窗编辑与一键撤销/恢复</li>
+              <li data-i18n="f3Li4">设置页三层统一记忆中心补齐项目记忆管理，写满前自动备份并由 AI 归纳瘦身</li>
+            </ul>
+          </div>
+        </article>
+
+        <svg class="arc-divider" viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 30 Q 500 2 1000 30" />
+          <circle class="arc-dot" cx="440" cy="17" r="3" />
+        </svg>
+
+        <!-- Chapter 4 -->
+        <article class="feature-row reverse">
+          <div class="feature-media">
+            <img src="./assets/illust-shield.jpg" alt="分级权限、本地密钥与跨端协同插画" loading="lazy" />
+          </div>
+          <div class="feature-copy">
+            <span class="feature-tag" data-i18n="f4Tag">第四章 · 守界如磐</span>
+            <h3 data-i18n="f4Title">可控权限与本机全托管</h3>
+            <ul class="feature-list">
+              <li data-i18n="f4Li1">分级权限模式开关（只读 / 自动编辑 / 询问执行 / 全自动）按对话独立记忆</li>
+              <li data-i18n="f4Li2">/rewind 检查点支持分别回退代码与对话，且回退本身可再次撤销</li>
+              <li data-i18n="f4Li3">API 与 MCP 密钥经系统 safeStorage 加密落盘，导出备份严格排除 secrets.json</li>
+              <li data-i18n="f4Li4">内置 ⌘K 命令面板、双语菜单、代理热切换、联网搜索与飞书/Telegram 远程续聊</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Warm Apricot Callout Banner -->
+    <section class="section">
+      <div class="container">
+        <div class="banner-card">
+          <div class="banner-copy">
+            <h3 data-i18n="bannerTitle">原生桌面打磨，数据始终掌握在你手里</h3>
+            <p data-i18n="bannerDesc">自带密钥直连 Anthropic、OpenAI、Gemini、DeepSeek、Kimi、智谱、千问与 Ollama，免云端中转；所有对话、角色与记忆均保存于本机目录。</p>
+          </div>
+          <div class="banner-pills">
+            <span class="banner-pill" data-i18n="bp1">零云端中转</span>
+            <span class="banner-pill" data-i18n="bp2">Prompt Cache 友好</span>
+            <span class="banner-pill" data-i18n="bp3">代理免重启热切换</span>
+            <span class="banner-pill" data-i18n="bp4">无密钥安全备份</span>
+            <span class="banner-pill" data-i18n="bp5">定时任务无人值守</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shortcuts & Commands Reference -->
+    <section class="section" id="shortcuts">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="scTitle">常用快捷键与命令</h2>
+          <p class="section-lede" data-i18n="scLede">双手留在键盘上，新建、检索、回退与协作都在一瞬之间。</p>
+        </div>
+
+        <div class="table-card">
+          <div class="shortcut-grid">
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc1">打开命令面板（快捷操作 / 角色 / 会话）</span>
+              <kbd class="keycap">⌘K / Ctrl+K</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc2">新建对话</span>
+              <kbd class="keycap">⌘N / Ctrl+N</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc3">展开 / 收起会话侧栏</span>
+              <kbd class="keycap">⌘B / Ctrl+B</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc4">打开偏好设置</span>
+              <kbd class="keycap">⌘, / Ctrl+,</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc5">发送消息（可在设置中切换）</span>
+              <kbd class="keycap">Enter / ⌘↵</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc6">回退至指定轮次与文件检查点</span>
+              <kbd class="keycap">/rewind · Esc×2</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc7">立即压缩较早对话上下文</span>
+              <kbd class="keycap">/compact</kbd>
+            </div>
+            <div class="shortcut-row">
+              <span class="shortcut-label" data-i18n="sc8">邀请角色协作或新建分工成员</span>
+              <kbd class="keycap" data-i18n="sc8Key">@角色 / @新建成员</kbd>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download & Install Card -->
+    <section class="section" id="install">
+      <div class="container">
+        <div class="install-card">
+          <span class="install-eyebrow" data-i18n="installEyebrow">MIT 开源免费 · 持续更新</span>
+          <h2 data-i18n="installTitle">下载 Zephyr 桌面端</h2>
+          <p data-i18n="installSub">从 GitHub Releases 直接获取全平台安装包，或克隆仓库以源码运行开发模式。</p>
+
+          <div class="os-tabs" role="tablist" aria-label="Operating system">
+            <button type="button" class="os-tab active" role="tab" aria-selected="true" data-os="mac">macOS</button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os="win">Windows</button>
+            <button type="button" class="os-tab" role="tab" aria-selected="false" data-os="linux">Linux</button>
+          </div>
+
+          <div class="os-panel" id="os-panel"></div>
+
+          <div class="install-cta-row">
+            <a class="pill-btn pill-btn--primary" href="https://github.com/Cunninger/deva/releases" target="_blank" rel="noopener" data-i18n="installBtnReleases">前往 Releases 下载</a>
+            <a class="pill-btn pill-btn--secondary" href="https://github.com/Cunninger/deva" target="_blank" rel="noopener" data-i18n="installBtnSource">查看从源码构建说明</a>
+          </div>
+
+          <div class="check-row">
+            <span data-i18n="chk1">MIT 开源免费</span>
+            <span data-i18n="chk2">三平台原生打包</span>
+            <span data-i18n="chk3">safeStorage 密钥加密</span>
+            <span data-i18n="chk4">中英双语界面与菜单</span>
+            <span data-i18n="chk5">支持 MCP 与 SKILL.md</span>
+            <span data-i18n="chk6">自带模型密钥即用</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Open-source Cards -->
+    <section class="section">
+      <div class="container">
+        <div class="repo-grid">
+          <a class="info-card" href="https://github.com/Cunninger/deva" target="_blank" rel="noopener">
+            <div class="info-card-top">
+              <h4>Cunninger / deva</h4>
+              <span class="info-badge">MIT License</span>
+            </div>
+            <p data-i18n="repoDesc">基于 Electron 33、React 18、TypeScript、electron-vite 与 pnpm workspace 构建，CI 自动产出 Windows、macOS（arm64/x64）与 Linux 全平台安装包。</p>
+          </a>
+          <a class="info-card" href="https://github.com/Cunninger/deva/issues" target="_blank" rel="noopener">
+            <div class="info-card-top">
+              <h4 data-i18n="issuesTitle">反馈与交流</h4>
+              <span class="info-badge">GitHub Issues</span>
+            </div>
+            <p data-i18n="issuesDesc">遇到兼容问题、打包异常或有新的工作流想法，欢迎在 GitHub 提交 Issue 或 Pull Request 一起打磨 Zephyr。</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ Accordion -->
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title" data-i18n="faqTitle">你会关心的事</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary><span data-i18n="faq1Q">支持哪些大模型服务商和自定义网关？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq1A">预置 Anthropic、OpenAI、Google Gemini、DeepSeek、Kimi、智谱 GLM、通义千问、OpenCode Go 与本地 Ollama；也支持填写自定义 Base URL 并选用 Anthropic Messages、OpenAI Chat Completions 或 OpenAI Responses 协议接入中转与自建网关。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq2Q">我的对话记录和 API 密钥存放在哪里，安全吗？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq2A">配置、对话、记忆、技能与 MCP 配置均保存在本机（新环境 ~/.zephyr，存在历史目录则复用 ~/.deva，也可用 ZEPHYR_HOME / DEVA_HOME 自定义）。API 密钥经系统 safeStorage 加密后仅在主进程解密使用，导出配置备份时绝不会包含 secrets.json。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq3Q">「成员协作」和「子智能体」有什么区别？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq3A">子智能体适合一次性的检索、调研与封闭子任务，跑完即回；分工成员则拥有持久的独立会话、独立文件夹与可选模型，适合前端、后端、部署这类会在对话里持续推进的模块。每个主对话最多可添加 10 位成员。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq4Q">长期记忆为什么不采用本地向量数据库（RAG）？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq4A">对于桌面工作台常见的几十到两百条核心记忆，向量检索反而容易漏召回关键行为准则。Zephyr 采用三层物理隔离 + 增量索引（绝不破坏 Prompt Cache）+ 做事方式正文常驻 + 写满自动备份并由 AI 归纳，更轻快也更可靠。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq5Q">担心 AI 改错代码或误执行命令怎么办？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq5A">可在输入框按对话切换分级权限模式（只读 / 自动编辑 / 询问执行 / 全自动），复杂任务默认先只读调研并提交计划。同时可用 /rewind 或连按两次 Esc 回退到指定轮次，代码与对话可分别恢复，且回退操作本身也能撤销。</p></div>
+          </details>
+          <details class="faq-item">
+            <summary><span data-i18n="faq6Q">macOS 首次打开提示「无法验证开发者」或「已损坏」？</span><span class="faq-plus" aria-hidden="true">+</span></summary>
+            <div class="faq-answer"><p data-i18n="faq6A">目前安装包使用免费的 ad-hoc 签名，未购入 Apple 开发者证书。前往「系统设置 → 隐私与安全性」点击「仍要打开」即可；若仍提示已损坏，在终端运行一次 xattr -cr /Applications/Zephyr.app 即可正常启动。</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Bleed Warm Dark Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/icon-128.png" alt="Zephyr" width="38" height="38" />
+        <div>
+          <strong>Zephyr 风</strong>
+          <span data-i18n="footerTagline">一个对话，带起一支本机 AI 团队</span>
+        </div>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#overview" data-i18n="navOverview">总览</a>
+        <a href="#features" data-i18n="navFeatures">风起四章</a>
+        <a href="#shortcuts" data-i18n="navShortcuts">快捷键</a>
+        <a href="#install" data-i18n="navInstall">下载</a>
+        <a href="https://github.com/Cunninger/deva/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Cunninger/deva" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <div class="footer-meta">
+        <span data-i18n="footerCopy">© 2026 Cunninger · 以 MIT 协议开源发布</span>
+        <span data-i18n="footerHost">zep.codeme.asia</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

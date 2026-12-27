@@ -1,0 +1,7 @@
+services:
+  zephyr-site:
+    build: .
+    container_name: zephyr-site
+    ports:
+      - "8088:80"
+    restart: unless-stopped
