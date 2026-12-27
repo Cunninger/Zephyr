@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ImagePlus } from 'lucide-react'
+import { ImagePlus, ArrowRight } from 'lucide-react'
 import type { MemoryEntry } from '../../../preload'
 import { useI18n } from '../i18n/i18n'
 import { useToast } from '../components/ToastProvider'
@@ -7,6 +7,7 @@ import { PersonaFace, USER_AVATAR_SEED, resolveSpec } from '../components/humati
 import { useProfile } from '../store/profile'
 import { AvatarEditor } from './AvatarEditor'
 import { MemoryDetail } from './MemoryDetail'
+import { useMemoryUi } from './memory-context'
 import { fill, useMemoryList } from './memory-editor'
 
 /*
@@ -20,6 +21,7 @@ export function ProfilePanel({ onClose }: { onClose: () => void }): React.JSX.El
   const { t } = useI18n()
   const toast = useToast()
   const profile = useProfile()
+  const memUi = useMemoryUi()
 
   const [editingAvatar, setEditingAvatar] = useState(false)
   const [savingAvatar, setSavingAvatar] = useState(false)
@@ -124,6 +126,19 @@ export function ProfilePanel({ onClose }: { onClose: () => void }): React.JSX.El
                 />
 
                 <div className="cf-editor__actions cf-me__actions">
+                  {memUi && (
+                    <button
+                      type="button"
+                      className="cf-me__manage"
+                      onClick={() => {
+                        onClose()
+                        memUi.openMemorySettings({ scope: 'global' })
+                      }}
+                    >
+                      {t('cf.profile.manageAll')}
+                      <ArrowRight size={13} />
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="cf-btn cf-me__clear"

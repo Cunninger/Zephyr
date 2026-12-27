@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Bell, Brain, Cog, Globe, Info, Keyboard, Puzzle, Search, Wifi, X } from 'lucide-react'
+import { Bell, Brain, Cog, Globe, Info, Keyboard, Puzzle, Search, Sparkles, Wifi, X } from 'lucide-react'
 import { useI18n } from '../i18n/i18n'
 import { useTheme } from '../theme/ThemeContext'
 import { readChatFontSize, saveChatFontSize, type ChatFontSize } from '../theme/chatFontSize'
@@ -15,6 +15,7 @@ export type DevinSettingsSection =
   | 'shortcuts'
   | 'notifications'
   | 'network'
+  | 'memory'
   | 'search'
   | 'models'
   | 'extensions'
@@ -54,13 +55,14 @@ export function DevinSettingsShell({
         { id: 'shortcuts', icon: <Keyboard size={14} />, label: t('settings.shortcutsNav') },
         { id: 'notifications', icon: <Bell size={14} />, label: t('settings.notificationsNav') },
         { id: 'network', icon: <Wifi size={14} />, label: t('settings.networkDataNav') },
+        { id: 'memory', icon: <Brain size={14} />, label: t('settings.memoryNav') },
         { id: 'search', icon: <Globe size={14} />, label: t('settings.searchNav') }
       ]
     },
     {
       title: t('settings.groupWorkspace'),
       items: [
-        { id: 'models', icon: <Brain size={14} />, label: t('settings.models') },
+        { id: 'models', icon: <Sparkles size={14} />, label: t('settings.models') },
         { id: 'extensions', icon: <Puzzle size={14} />, label: t('activity.extensions') },
         { id: 'about', icon: <Info size={14} />, label: t('settings.about') }
       ]

@@ -30,23 +30,37 @@ import { SearchSettings } from './SearchSettings'
 import { ShortcutsSettings } from './ShortcutsSettings'
 import { NotificationsSettings } from './NotificationsSettings'
 import { NetworkDataSettings } from './NetworkDataSettings'
+import { MemorySettings } from './MemorySettings'
+import type { MemorySettingsFocus } from './memory-context'
 import { DevinGeneralSettings, DevinSettingsShell, type DevinSettingsSection } from './DevinSettingsShell'
 import { clipName, IS_MAC, AvatarStack, Toggle } from './shell-common'
 
 /* ============================ 系统设置（岛内 Devin Preferences） ============================ */
 /** 打开设置时的落点：哪一页，以及（扩展页）直接打开哪一项的详情。 */
-export type SettingsInit = { section?: DevinSettingsSection; ext?: { kind: 'skill' | 'mcp'; id: string } }
+export type SettingsInit = {
+  section?: DevinSettingsSection
+  ext?: { kind: 'skill' | 'mcp'; id: string }
+  memory?: MemorySettingsFocus
+}
 
 export function Settings({ initial, onClose }: { initial?: SettingsInit; onClose: () => void }): React.JSX.Element {
   const [section, setSection] = useState<DevinSettingsSection>(initial?.section ?? 'general')
   // 直达的扩展详情只在首次进入扩展页时生效；切到别的页再回来是普通的扩展列表。
   const [extTarget, setExtTarget] = useState(initial?.ext ?? null)
+  const [memTarget, setMemTarget] = useState<MemorySettingsFocus | null>(initial?.memory ?? null)
+  useEffect(() => {
+    if (!initial) return
+    if (initial.section) setSection(initial.section)
+    setExtTarget(initial.ext ?? null)
+    setMemTarget(initial.memory ?? null)
+  }, [initial])
   return (
     <DevinSettingsShell
       section={section}
       onSection={(s) => {
         setSection(s)
         setExtTarget(null)
+        setMemTarget(null)
       }}
       onClose={onClose}
     >
@@ -54,6 +68,7 @@ export function Settings({ initial, onClose }: { initial?: SettingsInit; onClose
       {section === 'shortcuts' && <ShortcutsSettings />}
       {section === 'notifications' && <NotificationsSettings />}
       {section === 'network' && <NetworkDataSettings />}
+      {section === 'memory' && <MemorySettings initialFocus={memTarget} />}
       {section === 'search' && <SearchSettings />}
       {section === 'models' && <ModelSettings />}
       {section === 'extensions' && <ExtensionsPane initialOpen={extTarget} />}

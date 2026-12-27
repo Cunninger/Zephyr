@@ -33,6 +33,7 @@ interface BackupBundleV1 {
   memory?: {
     global?: unknown
     roles?: Record<string, unknown>
+    projects?: Record<string, unknown>
   }
 }
 
@@ -41,6 +42,7 @@ const SENSITIVE_KEY_RE =
 
 const SAFE_MD_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\.md$/
 const SAFE_JSON_FILE_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}\.json$/
+const SAFE_PROJECT_KEY_RE = /^[0-9a-f]{16,40}$/
 const MAX_DIR_ENTRIES = 8000
 const MAX_DIR_DEPTH = 10
 
@@ -188,8 +190,16 @@ function collectPersonas(homePath: string): Record<string, string> {
   return out
 }
 
-function collectMemory(homePath: string): { global?: unknown; roles?: Record<string, unknown> } {
-  const out: { global?: unknown; roles?: Record<string, unknown> } = {}
+function collectMemory(homePath: string): {
+  global?: unknown
+  roles?: Record<string, unknown>
+  projects?: Record<string, unknown>
+} {
+  const out: {
+    global?: unknown
+    roles?: Record<string, unknown>
+    projects?: Record<string, unknown>
+  } = {}
   const globalMem = readJsonFileIfExists(join(homePath, 'memory.json'))
   if (globalMem !== undefined) out.global = globalMem
 
@@ -206,6 +216,21 @@ function collectMemory(homePath: string): { global?: unknown; roles?: Record<str
       /* ignore */
     }
     if (Object.keys(roles).length > 0) out.roles = roles
+  }
+
+  const projectsDir = join(homePath, 'projects')
+  if (existsSync(projectsDir)) {
+    const projects: Record<string, unknown> = {}
+    try {
+      for (const d of readdirSync(projectsDir, { withFileTypes: true })) {
+        if (!d.isDirectory() || !SAFE_PROJECT_KEY_RE.test(d.name)) continue
+        const parsed = readJsonFileIfExists(join(projectsDir, d.name, 'memory.json'))
+        if (parsed !== undefined) projects[d.name] = parsed
+      }
+    } catch {
+      /* ignore */
+    }
+    if (Object.keys(projects).length > 0) out.projects = projects
   }
   return out
 }
@@ -281,6 +306,15 @@ function restoreMemory(homePath: string, raw: unknown): boolean {
       if (!SAFE_JSON_FILE_RE.test(name) || data === undefined) continue
       if (!existsSync(roleDir)) mkdirSync(roleDir, { recursive: true })
       writeFileAtomic(join(roleDir, name), JSON.stringify(data, null, 2))
+      wrote = true
+    }
+  }
+  if ('projects' in raw && isPlainObject(raw.projects)) {
+    for (const [key, data] of Object.entries(raw.projects)) {
+      if (!SAFE_PROJECT_KEY_RE.test(key) || !isPlainObject(data)) continue
+      const projDir = join(homePath, 'projects', key)
+      if (!existsSync(projDir)) mkdirSync(projDir, { recursive: true })
+      writeFileAtomic(join(projDir, 'memory.json'), JSON.stringify(data, null, 2))
       wrote = true
     }
   }

@@ -27,6 +27,7 @@ import {
 import './devin-message.css'
 import { fill, Avatar } from './shell-common'
 import { AssistantActionBar } from './ForkWidgets'
+import { MemoryPills } from './MemoryPills'
 import { TaskSpeakerFace, HandoffNotice } from './TaskBar'
 
 /** 用户消息文本默认最多显示的行数，超出即折叠。 */
@@ -577,10 +578,22 @@ export const ConvMessage = memo(function ConvMessage({
               >
                 {renderBlocks(split.process, true)}
               </ProcessFold>
+              <MemoryPills
+                blocks={msg.blocks}
+                speakerPersonaId={owner?.id}
+                speakerPersonaName={owner?.name}
+              />
               {renderBlocks(split.visible)}
             </>
           ) : (
-            renderBlocks(msg.blocks)
+            <>
+              <MemoryPills
+                blocks={msg.blocks}
+                speakerPersonaId={owner?.id}
+                speakerPersonaName={owner?.name}
+              />
+              {renderBlocks(msg.blocks)}
+            </>
           )}
           {!active && <DeliveryCards blocks={msg.blocks} />}
           {footer}

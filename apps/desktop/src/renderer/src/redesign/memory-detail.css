@@ -6,6 +6,12 @@
   gap: var(--space-3);
   overflow: hidden;
 }
+.cf-memdetail__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: none;
+}
 .cf-memdetail > .cf-input {
   flex: none;
 }

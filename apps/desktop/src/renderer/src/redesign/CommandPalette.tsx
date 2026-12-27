@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Brain,
   Keyboard,
   Maximize2,
   PanelLeft,
@@ -13,6 +14,7 @@ import type { SessionMeta } from '../store/chat'
 import { useI18n } from '../i18n/i18n'
 import { useTheme } from '../theme/ThemeContext'
 import { readChatWidth, saveChatWidth } from '../theme/chatWidth'
+import type { DevinSettingsSection } from './DevinSettingsShell'
 import { Avatar, basename, IS_MAC, useRelativeTime } from './shell-common'
 import './command-palette.css'
 
@@ -27,7 +29,7 @@ export interface CommandPaletteProps {
   onStartPersona: (personaId: string) => void
   onSelectSession: (sessionId: string) => void
   onToggleSidebar: () => void
-  onOpenSettings: (section?: 'general' | 'shortcuts') => void
+  onOpenSettings: (section?: DevinSettingsSection) => void
   onSearchSessions: () => void
 }
 
@@ -153,6 +155,14 @@ export function CommandPalette({
         icon: <Settings size={15} />,
         keywords: 'settings preferences config 设置 偏好',
         onRun: () => onOpenSettings('general')
+      },
+      {
+        id: 'act:open-memory',
+        section: 'actions',
+        title: t('palette.actions.openMemory'),
+        icon: <Brain size={15} />,
+        keywords: 'memory remember global project role 记忆 长期记忆 项目记忆',
+        onRun: () => onOpenSettings('memory')
       },
       {
         id: 'act:open-shortcuts',

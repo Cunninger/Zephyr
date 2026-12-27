@@ -40,6 +40,7 @@ import { useSideChatController } from './SideChatPane'
 import { PreviewProvider } from '../features/preview/PreviewContext'
 import { RightSideDock } from './ArtifactPreviewPane'
 import { CommandPalette } from './CommandPalette'
+import { MemoryUiContext, type MemorySettingsFocus } from './memory-context'
 
 /**
  * 「对话优先」外壳（已接真实 store）。
@@ -732,7 +733,28 @@ export function ChatFirstShell(): React.JSX.Element {
     }
   }, [])
 
+  const knownWorkspaces = useMemo(() => {
+    const set = new Set<string>()
+    for (const s of railSessions) {
+      if (s.focusRoot?.trim()) set.add(s.focusRoot.trim())
+    }
+    return [...set]
+  }, [railSessions])
+  const activeWsRoot = currentBinding.focusRoot ?? memberOf?.parent.focusRoot ?? null
+  const memoryUiValue = useMemo(
+    () => ({
+      workspaceRoot: activeWsRoot,
+      personaId: owner?.id ?? null,
+      personaName: owner?.name ?? null,
+      knownWorkspaces,
+      openMemorySettings: (focus?: MemorySettingsFocus) =>
+        openSettings({ section: 'memory', memory: focus })
+    }),
+    [activeWsRoot, owner?.id, owner?.name, knownWorkspaces]
+  )
+
   return (
+    <MemoryUiContext.Provider value={memoryUiValue}>
     <div
       className={`cf-shell${IS_MAC ? ' is-mac' : ''}${trafficLights ? ' has-traffic-lights' : ''}`}
     >
@@ -999,5 +1021,6 @@ export function ChatFirstShell(): React.JSX.Element {
         />
       )}
     </div>
+    </MemoryUiContext.Provider>
   )
 }

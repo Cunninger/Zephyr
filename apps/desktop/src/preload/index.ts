@@ -21,6 +21,8 @@ import type {
   WindowState,
   ZoomAction
 } from '../shared/system'
+import type { ProjectMemorySummary } from '../main/services/memory'
+export type { ProjectMemorySummary }
 import type {
   BackupExportResult,
   BackupImportResult,
@@ -836,6 +838,7 @@ const api = {
    */
   memory: {
     list: (scope?: MemoryScopeArg): Promise<MemorySnapshot> => ipcRenderer.invoke('memory:list', scope),
+    projects: (): Promise<ProjectMemorySummary[]> => ipcRenderer.invoke('memory:projects'),
     /** 无 id 新增（type、title 必填），有 id 更新（省略的字段保持原值）。 */
     write: (
       input: { type?: MemoryType; title?: string; body?: string },

@@ -1,7 +1,8 @@
 import { ipcMain } from 'electron'
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync, type Dirent } from 'fs'
 import { createHash, randomBytes } from 'node:crypto'
 import { dirname, join } from 'path'
+import { writeFileAtomic } from './atomic-write'
 import { getDevaHome } from './config'
 
 /**
@@ -233,7 +234,6 @@ function readMemoryFile(scope: MemoryScope): MemoryFile {
 function writeMemoryFile(scope: MemoryScope, file: MemoryFile): void {
   const p = memoryPath(scope)
   mkdirSync(dirname(p), { recursive: true })
-  const tmp = `${p}.tmp`
   // 项目 / 角色记忆顺带记下来源：只为人工排查「这个文件是谁的」，读取时不依赖它。
   const body = {
     version: 2,
@@ -242,8 +242,47 @@ function writeMemoryFile(scope: MemoryScope, file: MemoryFile): void {
     ...(file.tidyTries ? { tidyTries: file.tidyTries } : {}),
     entries: file.entries
   }
-  writeFileSync(tmp, JSON.stringify(body, null, 2), 'utf8')
-  renameSync(tmp, p)
+  writeFileAtomic(p, JSON.stringify(body, null, 2))
+}
+
+const SAFE_PROJECT_KEY_RE = /^[0-9a-f]{16,40}$/
+
+export interface ProjectMemorySummary {
+  key: string
+  root: string
+  count: number
+  updatedAt: number
+}
+
+/** 列出本机所有已记录的项目记忆目录摘要（按最近更新倒序）。 */
+export function listProjectMemories(): ProjectMemorySummary[] {
+  const dir = join(getDevaHome(), 'projects')
+  if (!existsSync(dir)) return []
+  const out: ProjectMemorySummary[] = []
+  let dirs: Dirent[]
+  try {
+    dirs = readdirSync(dir, { withFileTypes: true, encoding: 'utf8' })
+  } catch {
+    return []
+  }
+  for (const d of dirs) {
+    if (!d.isDirectory() || !SAFE_PROJECT_KEY_RE.test(d.name)) continue
+    const filePath = join(dir, d.name, 'memory.json')
+    if (!existsSync(filePath)) continue
+    try {
+      const parsed = JSON.parse(readFileSync(filePath, 'utf8')) as { root?: unknown; entries?: unknown }
+      const root = typeof parsed?.root === 'string' ? parsed.root.trim() : ''
+      if (!root) continue
+      const entries = Array.isArray(parsed?.entries)
+        ? parsed.entries.map(parseEntry).filter((x): x is { entry: MemoryEntry; legacy: boolean } => x !== null)
+        : []
+      const updatedAt = entries.reduce((m, x) => Math.max(m, x.entry.updatedAt || x.entry.createdAt || 0), 0)
+      out.push({ key: d.name, root, count: entries.length, updatedAt })
+    } catch {
+      /* 跳过损坏的项目记忆文件 */
+    }
+  }
+  return out.sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 /** 读取某作用域的全部记忆（按创建先后）。文件不存在 / 损坏视为空，绝不抛错。 */
@@ -459,6 +498,7 @@ function ipcInput(raw: unknown): MemoryInput {
  */
 export function registerMemoryIpc(): void {
   ipcMain.handle('memory:list', (_e, scope?: unknown): MemorySnapshot => snapshot(ipcScope(scope)))
+  ipcMain.handle('memory:projects', (): ProjectMemorySummary[] => listProjectMemories())
   ipcMain.handle('memory:write', (_e, input: unknown, id?: string, scopeArg?: unknown): MemoryIpcResult => {
     const scope = ipcScope(scopeArg)
     const target = typeof id === 'string' && id ? id : undefined
