@@ -91,9 +91,11 @@ jobs:
           - name: win-x64
             os: windows-latest
             args: --win nsis zip --x64
-          # node-pty 按平台/架构拆包，pnpm 只装本机那份，所以两种芯片各用对应的机器原生打包
+          # GitHub 免费托管的 macos-latest arm64 机池经常排队超时未分配；macos-15-intel 可秒级分配。
+          # @lydell/node-pty 为预编译 N-API 包且是唯一按 CPU 区分的运行时依赖，因此构建阶段沿用原生 x64 工具链，
+          # 打包前替换为 darwin-arm64 预编译包，并由 macOS 原生 codesign 完成 arm64 签名校验。
           - name: mac-arm64
-            os: macos-latest
+            os: macos-15-intel
             args: --mac --arm64
           - name: mac-x64
             os: macos-15-intel
@@ -120,6 +122,17 @@ jobs:
         run: node .github/scripts/set-version.mjs "${{ needs.prepare.outputs.version }}"
 
       - run: pnpm build
+
+      - name: 切换 mac-arm64 原生终端预编译包
+        if: matrix.name == 'mac-arm64'
+        run: |
+          PTY_VER=$(node -p "require('./node_modules/@lydell/node-pty/package.json').optionalDependencies['@lydell/node-pty-darwin-arm64']")
+          rm -rf node_modules/@lydell/node-pty-darwin-x64 node_modules/@lydell/node-pty-darwin-arm64
+          mkdir -p node_modules/@lydell/node-pty-darwin-arm64
+          npm pack "@lydell/node-pty-darwin-arm64@${PTY_VER}" --pack-destination "$RUNNER_TEMP"
+          tar -xzf "$RUNNER_TEMP"/lydell-node-pty-darwin-arm64-*.tgz -C node_modules/@lydell/node-pty-darwin-arm64 --strip-components=1
+          chmod +x node_modules/@lydell/node-pty-darwin-arm64/prebuilds/darwin-arm64/spawn-helper
+          file node_modules/@lydell/node-pty-darwin-arm64/prebuilds/darwin-arm64/pty.node
 
       - name: 打包
         working-directory: apps/desktop

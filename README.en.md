@@ -10,10 +10,10 @@
 Review every changed line in an inline Git Diff and preview HTML / Mermaid / SVG live; keep lasting habits across three isolated memory layers without busting Prompt Cache.<br>
 No vendor lock-in, no cloud relay—bring your own API keys and run everything on your machine.
 
-[![Release](https://img.shields.io/github/v/release/Cunninger/deva?label=release&color=111111)](https://github.com/Cunninger/deva/releases) [![Stars](https://img.shields.io/github/stars/Cunninger/deva?style=flat&color=111111)](https://github.com/Cunninger/deva/stargazers) [![Website](https://img.shields.io/badge/website-zep.codeme.asia-144A74)](https://zep.codeme.asia) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
+[![Release](https://img.shields.io/github/v/release/Cunninger/Zephyr?label=release&color=111111)](https://github.com/Cunninger/Zephyr/releases) [![Stars](https://img.shields.io/github/stars/Cunninger/Zephyr?style=flat&color=111111)](https://github.com/Cunninger/Zephyr/stargazers) [![Website](https://img.shields.io/badge/website-zep.codeme.asia-144A74)](https://zep.codeme.asia) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-000000?logo=apple&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-Setup%20%26%20Portable-0078D4?logo=windows&logoColor=white) ![Linux](https://img.shields.io/badge/Linux-AppImage%20%26%20deb-FCC624?logo=linux&logoColor=black) ![Electron](https://img.shields.io/badge/Electron-33-47848F?logo=electron&logoColor=white)
 
-**[Website](https://zep.codeme.asia)** &nbsp;·&nbsp; **[Download](https://github.com/Cunninger/deva/releases)** &nbsp;·&nbsp; **[Quick Start](#quick-start)** &nbsp;·&nbsp; **[Features](#features)** &nbsp;·&nbsp; **[Shortcuts](#shortcuts--commands)** &nbsp;·&nbsp; **[Security & Privacy](#security--privacy)** &nbsp;·&nbsp; [简体中文](README.md) · **English**
+**[Website](https://zep.codeme.asia)** &nbsp;·&nbsp; **[Download](https://github.com/Cunninger/Zephyr/releases)** &nbsp;·&nbsp; **[Quick Start](#quick-start)** &nbsp;·&nbsp; **[Features](#features)** &nbsp;·&nbsp; **[Shortcuts](#shortcuts--commands)** &nbsp;·&nbsp; **[Security & Privacy](#security--privacy)** &nbsp;·&nbsp; [简体中文](README.md) · **English**
 
 <br>
 
@@ -41,7 +41,7 @@ Runs on **macOS** (Apple Silicon & Intel), **Windows** (installer & portable), a
 
 ## Quick Start
 
-**1 · Download & install** from **[GitHub Releases](https://github.com/Cunninger/deva/releases)**:
+**1 · Download & install** from **[GitHub Releases](https://github.com/Cunninger/Zephyr/releases)**:
 
 | Platform | Files |
 | :-- | :-- |
@@ -224,14 +224,14 @@ The standalone promotional website lives in [`site/`](site/) outside the `pnpm` 
 
 ## Community & License
 
-Questions, bug reports, or workflow ideas are welcome in **[GitHub Issues](https://github.com/Cunninger/deva/issues)** and Pull Requests.
+Questions, bug reports, or workflow ideas are welcome in **[GitHub Issues](https://github.com/Cunninger/Zephyr/issues)** and Pull Requests.
 
 If Zephyr saved you a context switch today, **a ⭐ helps more people find it.**
 
-<a href="https://star-history.com/#Cunninger/deva&Date">
+<a href="https://star-history.com/#Cunninger/Zephyr&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Cunninger/deva&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Cunninger/deva&type=Date" width="600" alt="Star history">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Cunninger/Zephyr&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=Cunninger/Zephyr&type=Date" width="600" alt="Star history">
   </picture>
 </a>
 

@@ -4,7 +4,7 @@
   "description": "Zephyr 桌面应用",
   "main": "./out/main/index.js",
   "author": "Cunninger",
-  "homepage": "https://github.com/Cunninger/deva",
+  "homepage": "https://github.com/Cunninger/Zephyr",
   "license": "MIT",
   "desktopName": "zephyr.desktop",
   "scripts": {

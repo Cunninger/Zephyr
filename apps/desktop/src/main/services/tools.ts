@@ -1545,7 +1545,7 @@ const toolHandlers: Record<string, (a: Record<string, unknown>, ctx: ToolContext
         signal: controller.signal,
         redirect: 'follow',
         headers: {
-          'user-agent': `Zephyr/${app.getVersion()} (+https://github.com/Cunninger/deva)`,
+          'user-agent': `Zephyr/${app.getVersion()} (+https://github.com/Cunninger/Zephyr)`,
           accept: 'text/html,application/xhtml+xml,application/json,text/plain;q=0.9,*/*;q=0.8'
         }
       })

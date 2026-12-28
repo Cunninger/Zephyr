@@ -11,7 +11,7 @@
  */
 import { execFileSync } from 'node:child_process'
 
-const REPO_URL = 'https://github.com/Cunninger/deva'
+const REPO_URL = 'https://github.com/Cunninger/Zephyr'
 // 首个 Zephyr 正式版尚无历史 v* tag，从分叉前最后一个上游 0.1.16 提交起算
 const FIRST_RELEASE_BASE = 'b0f0d82'
 

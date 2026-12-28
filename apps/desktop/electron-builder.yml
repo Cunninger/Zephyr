@@ -47,7 +47,7 @@ win:
   publish:
     provider: github
     owner: Cunninger
-    repo: deva
+    repo: Zephyr
 
 nsis:
   # 默认名带空格（Zephyr Setup x.y.z.exe），传到 GitHub Release 会被改成点号，这里统一成连字符

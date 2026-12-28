@@ -10,10 +10,10 @@
 改了哪一行、产出了什么图，同屏直接审阅 Diff 与实时渲染；教过一次的习惯，三层长期记忆跨会话留存且不破提示缓存。<br>
 不绑订阅、不走云端中转，自带任意模型 Key 在本机开箱即用。
 
-[![Release](https://img.shields.io/github/v/release/Cunninger/deva?label=release&color=111111)](https://github.com/Cunninger/deva/releases) [![Stars](https://img.shields.io/github/stars/Cunninger/deva?style=flat&color=111111)](https://github.com/Cunninger/deva/stargazers) [![Website](https://img.shields.io/badge/website-zep.codeme.asia-144A74)](https://zep.codeme.asia) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
+[![Release](https://img.shields.io/github/v/release/Cunninger/Zephyr?label=release&color=111111)](https://github.com/Cunninger/Zephyr/releases) [![Stars](https://img.shields.io/github/stars/Cunninger/Zephyr?style=flat&color=111111)](https://github.com/Cunninger/Zephyr/stargazers) [![Website](https://img.shields.io/badge/website-zep.codeme.asia-144A74)](https://zep.codeme.asia) [![License](https://img.shields.io/badge/license-MIT-111111)](LICENSE)<br>
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%26%20Intel-000000?logo=apple&logoColor=white) ![Windows](https://img.shields.io/badge/Windows-Setup%20%26%20Portable-0078D4?logo=windows&logoColor=white) ![Linux](https://img.shields.io/badge/Linux-AppImage%20%26%20deb-FCC624?logo=linux&logoColor=black) ![Electron](https://img.shields.io/badge/Electron-33-47848F?logo=electron&logoColor=white)
 
-**[官网](https://zep.codeme.asia)** &nbsp;·&nbsp; **[下载](https://github.com/Cunninger/deva/releases)** &nbsp;·&nbsp; **[快速开始](#快速开始)** &nbsp;·&nbsp; **[功能](#功能)** &nbsp;·&nbsp; **[快捷键](#快捷键与命令)** &nbsp;·&nbsp; **[安全与隐私](#安全与隐私)** &nbsp;·&nbsp; **简体中文** · [English](README.en.md)
+**[官网](https://zep.codeme.asia)** &nbsp;·&nbsp; **[下载](https://github.com/Cunninger/Zephyr/releases)** &nbsp;·&nbsp; **[快速开始](#快速开始)** &nbsp;·&nbsp; **[功能](#功能)** &nbsp;·&nbsp; **[快捷键](#快捷键与命令)** &nbsp;·&nbsp; **[安全与隐私](#安全与隐私)** &nbsp;·&nbsp; **简体中文** · [English](README.en.md)
 
 <br>
 
@@ -41,7 +41,7 @@
 
 ## 快速开始
 
-**1 · 下载安装**。前往 **[GitHub Releases](https://github.com/Cunninger/deva/releases)** 下载对应平台的安装包：
+**1 · 下载安装**。前往 **[GitHub Releases](https://github.com/Cunninger/Zephyr/releases)** 下载对应平台的安装包：
 
 | 平台 | 文件 |
 | :-- | :-- |
@@ -224,14 +224,14 @@ pnpm package:mac      # 打包 macOS（或 package:win / package:linux）
 
 ## 社区与许可证
 
-遇到问题、兼容异常或有新的工作流想法，欢迎到 **[GitHub Issues](https://github.com/Cunninger/deva/issues)** 反馈，或直接提交 Pull Request。
+遇到问题、兼容异常或有新的工作流想法，欢迎到 **[GitHub Issues](https://github.com/Cunninger/Zephyr/issues)** 反馈，或直接提交 Pull Request。
 
 如果 Zephyr 帮你省下了一次来回切窗口的时间，**点个 ⭐ 能让更多人发现它。**
 
-<a href="https://star-history.com/#Cunninger/deva&Date">
+<a href="https://star-history.com/#Cunninger/Zephyr&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Cunninger/deva&type=Date&theme=dark">
-    <img src="https://api.star-history.com/svg?repos=Cunninger/deva&type=Date" width="600" alt="Star history">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Cunninger/Zephyr&type=Date&theme=dark">
+    <img src="https://api.star-history.com/svg?repos=Cunninger/Zephyr&type=Date" width="600" alt="Star history">
   </picture>
 </a>
 
