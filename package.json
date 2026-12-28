@@ -12,6 +12,7 @@
     "build": "pnpm --filter @deva/desktop build",
     "start": "pnpm --filter @deva/desktop start",
     "typecheck": "pnpm --filter @deva/desktop typecheck",
+    "test": "pnpm --filter @deva/desktop test",
     "package:win": "pnpm --filter @deva/desktop build:win",
     "package:mac": "pnpm --filter @deva/desktop build:mac",
     "package:linux": "pnpm --filter @deva/desktop build:linux",

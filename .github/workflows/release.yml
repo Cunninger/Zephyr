@@ -80,6 +80,10 @@ jobs:
         if: steps.meta.outputs.should_build == 'true'
         run: pnpm typecheck
 
+      - name: 单元测试
+        if: steps.meta.outputs.should_build == 'true'
+        run: pnpm test
+
   build:
     name: build (${{ matrix.name }})
     needs: prepare
