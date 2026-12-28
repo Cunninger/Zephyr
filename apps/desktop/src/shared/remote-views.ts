@@ -83,6 +83,8 @@ export type PromptView =
       detail?: string
       /** 写入落点不在当前已挂载工作区内。 */
       outsideWorkspace?: boolean
+      /** 目标命中敏感凭据名单时的说明（如「SSH 密钥」）。 */
+      sensitive?: string
       /** 来自某子智能体时的名称标签。 */
       agent?: string
       state: 'open' | PermDecision | 'cancelled'

@@ -8,10 +8,12 @@ import { isPermMode, type PermDecision, type PermMode, type PermissionResponse }
 import { getConfig } from './config'
 import { getSession } from './chat-store'
 import { isWithinDir } from './fs-guard'
+import { isEn } from '../locale'
+import { sensitivePathHit, type SensitiveHit } from './sensitive-paths'
 import { deriveCommandPrefix, splitShellSegments } from './perm-command'
 import { baseDir } from './role-home'
 import { EDIT_TOOLS, isBuiltinTool } from './tool-catalog'
-import { isMcpTool, toolCategory, writeTargetPath, type ToolContext } from './tools'
+import { isMcpTool, toAbsPath, toolCategory, writeTargetPath, type ToolContext } from './tools'
 import { type PermWaitVerdict, emit, genId, notifyPending, pendingPerm, timedWait } from './chat-state'
 
 export { deriveCommandPrefix, splitShellSegments }
@@ -138,6 +140,49 @@ export function describePermissionTarget(
 export interface GateEvaluation extends PermissionTargetInfo {
   decision: 'allow' | 'ask'
   mode: PermMode
+  /** 命中敏感凭据名单时的说明（如「SSH 密钥」），供授权卡标红。 */
+  sensitive?: string
+  /** 命中敏感名单的目标绝对路径：「本会话始终允许」只记住这一个路径。 */
+  sensitivePath?: string
+}
+
+/** 会按路径读写文件或遍历目录的内置工具（敏感名单只对它们生效）。 */
+const PATH_TOOLS = new Set(['read_file', 'list_dir', 'glob', 'grep', 'write_file', 'edit_file'])
+/** path 可省略、省略时落在当前工作目录的工具。 */
+const OPTIONAL_PATH_TOOLS = new Set(['list_dir', 'glob', 'grep'])
+
+/**
+ * 这次调用要读写 / 遍历的路径是否命中敏感凭据名单（见 sensitive-paths.ts）。
+ * 路径解析与工具执行共用 toAbsPath（含 ~ 展开），基准目录同 baseDir；不涉及路径的工具返回 null。
+ */
+export function sensitiveToolTarget(
+  toolName: string,
+  args: unknown,
+  ctx: Pick<ToolContext, 'workspaceRoot' | 'homeDir'>
+): { path: string; hit: SensitiveHit } | null {
+  if (!PATH_TOOLS.has(toolName)) return null
+  const p = (args && typeof args === 'object' ? (args as Record<string, unknown>).path : undefined) as unknown
+  const root = baseDir(ctx as ToolContext)
+  let abs: string | null = null
+  if (typeof p === 'string' && p.trim()) abs = toAbsPath(root, p.trim())
+  else if (OPTIONAL_PATH_TOOLS.has(toolName)) abs = root
+  if (!abs) return null
+  const hit = sensitivePathHit(abs)
+  return hit ? { path: abs, hit } : null
+}
+
+const sensitiveKey = (toolName: string, abs: string): string => `sensitive:${toolName}:${abs}`
+
+function sensitiveSummary(toolName: string, abs: string, hit: SensitiveHit): string {
+  const en = isEn()
+  const verb = EDIT_TOOLS.has(toolName)
+    ? en ? 'Write' : '写入'
+    : toolName === 'read_file'
+      ? en ? 'Read' : '读取'
+      : en ? 'Browse' : '浏览'
+  return en
+    ? `${verb} sensitive location (${hit.labelEn}) ${clipLine(abs, 72)}`
+    : `${verb}敏感凭据位置（${hit.label}）${clipLine(abs, 72)}`
 }
 
 /** 判定一次交互式工具调用直接放行还是挂起询问。 */
@@ -154,6 +199,21 @@ export function evaluateToolPermission(opts: {
   const knownExternal = offeredTools ? offeredTools.has(toolName) : isMcpTool(toolName)
   if (!isBuiltinTool(toolName) && !knownExternal) {
     return { ...info, decision: 'allow', mode }
+  }
+  // 敏感凭据位置：先于「只读 / 全自动放行」判定，任何档位都要确认；「本会话始终允许」只放行这一个路径。
+  const sensitive = sensitiveToolTarget(toolName, args, ctx)
+  if (sensitive) {
+    const remembered = sessionAllow.get(sessionId)?.has(sensitiveKey(toolName, sensitive.path)) ?? false
+    return {
+      ...info,
+      summary: sensitiveSummary(toolName, sensitive.path, sensitive.hit),
+      detail: sensitive.path,
+      target: sensitive.path,
+      sensitive: isEn() ? sensitive.hit.labelEn : sensitive.hit.label,
+      sensitivePath: sensitive.path,
+      decision: remembered ? 'allow' : 'ask',
+      mode
+    }
   }
   const cat = toolCategory(toolName)
   if (cat === 'read' || mode === 'auto') return { ...info, decision: 'allow', mode }
@@ -177,9 +237,17 @@ export function rememberSessionPermission(
   sessionId: string,
   toolName: string,
   args: unknown,
-  inWorkspace: boolean
+  inWorkspace: boolean,
+  sensitivePath?: string
 ): void {
   if (!sessionId) return
+  // 敏感凭据位置只记住这一个路径，不连带放开同名工具的其它调用。
+  if (sensitivePath) {
+    let set = sessionAllow.get(sessionId)
+    if (!set) sessionAllow.set(sessionId, (set = new Set()))
+    set.add(sensitiveKey(toolName, sensitivePath))
+    return
+  }
   if (toolName === 'run_command') {
     const cmd = typeof (args as { command?: unknown } | null)?.command === 'string'
       ? (args as { command: string }).command
@@ -219,11 +287,12 @@ export function requestPermission(opts: {
   args: unknown
   target?: string
   outsideWorkspace?: boolean
+  sensitive?: string
   summary: string
   signal: AbortSignal
   evMeta?: { depth: number; agent?: string; parent?: string; bg?: true }
 }): Promise<PermWaitVerdict> {
-  const { turnId, sessionId, toolName, args, target, outsideWorkspace, summary, signal, evMeta } = opts
+  const { turnId, sessionId, toolName, args, target, outsideWorkspace, sensitive, summary, signal, evMeta } = opts
   if (signal.aborted) return Promise.resolve('cancel')
   const key = genId('perm')
   emit(turnId, sessionId, {
@@ -233,6 +302,7 @@ export function requestPermission(opts: {
     args,
     ...(target ? { target } : {}),
     ...(outsideWorkspace ? { outsideWorkspace: true } : {}),
+    ...(sensitive ? { sensitive } : {}),
     ...(evMeta ?? {})
   })
   notifyPending(turnId, sessionId, { kind: 'perm', toolName, summary })

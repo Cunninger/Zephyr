@@ -838,6 +838,7 @@ function onBusEvent({ turnId, sessionId, event }: ChatEventPayload): void {
       summary: desc.summary,
       ...(desc.detail ? { detail: desc.detail } : {}),
       ...(event.outsideWorkspace ? { outsideWorkspace: true } : {}),
+      ...(event.sensitive ? { sensitive: event.sensitive } : {}),
       ...(event.agent ? { agent: event.agent } : {}),
       state: 'open'
     })

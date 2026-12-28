@@ -572,7 +572,9 @@ function promptCard(v: PromptView): Card {
 
   if (v.kind === 'perm') {
     const who = v.agent ? `${grey('来自子助手')}　${v.agent}\n` : ''
-    const warn = v.outsideWorkspace ? `<font color='red'>写入落点在当前已挂载工作区外</font>\n` : ''
+    const warn =
+      (v.sensitive ? `<font color='red'>目标是敏感凭据位置（${v.sensitive}）</font>\n` : '') +
+      (v.outsideWorkspace ? `<font color='red'>写入落点在当前已挂载工作区外</font>\n` : '')
     const safeDetail = v.detail ? v.detail.replace(/```/g, '`\u200b``') : ''
     const body = md(
       [

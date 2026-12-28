@@ -116,6 +116,12 @@ export function PermissionCard({
             <span>{t('chat.perm.subagentFrom').replace('{name}', agentName)}</span>
           </span>
         )}
+        {block.sensitive && (
+          <span className="perm-card__warn">
+            <AlertTriangle size={12} />
+            <span>{t('chat.perm.sensitive').replace('{label}', block.sensitive)}</span>
+          </span>
+        )}
         {block.outsideWorkspace && (
           <span className="perm-card__warn">
             <AlertTriangle size={12} />
@@ -134,6 +140,10 @@ export function PermissionCard({
             <code>{preview}</code>
           </div>
         ))}
+
+      {!decided && block.sensitive && (
+        <div className="perm-card__outside-hint">{t('chat.perm.sensitiveHint')}</div>
+      )}
 
       {!decided && block.outsideWorkspace && (
         <div className="perm-card__outside-hint">{t('chat.perm.outsideHint')}</div>

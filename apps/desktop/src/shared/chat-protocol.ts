@@ -582,6 +582,7 @@ export type ChatStreamEvent =
   /**
    * 工具权限确认：受控工具（写入 / 执行 / 创建 / MCP）在当前权限模式下需要批准，暂停循环等用户决定。
    * target = 解析后的目标路径或命令预览；outsideWorkspace = 写入落点不在当前已挂载工作区内。
+   * sensitive = 目标命中敏感凭据名单时的说明（如「SSH 密钥」），此时任何权限档位都会弹这张卡。
    */
   | {
       type: 'permission_request'
@@ -590,6 +591,7 @@ export type ChatStreamEvent =
       args: unknown
       target?: string
       outsideWorkspace?: boolean
+      sensitive?: string
       depth?: number
       agent?: string
       parent?: string

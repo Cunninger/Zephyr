@@ -26,6 +26,7 @@ import { baseDir } from './role-home'
 import { deferTool } from './tool-search'
 import { OFFICE_EXT, officeText } from './office-text'
 import { WEB_SEARCH_TOOL_SPEC, webSearchTool } from './web-search'
+import { matchSensitivePath } from './sensitive-paths'
 
 /**
  * Agent 工具集。工具名遵循 ^[a-zA-Z0-9_-]{1,64}$（各家 API 均不允许点号），
@@ -665,7 +666,7 @@ function expandHome(p: string): string {
  * 「模型给的 path → 绝对路径」的唯一规则：先展开 `~`，绝对路径用之，否则基于项目根。
  * 检查点（writeTargetPath）与执行（resolvePath）必须共用它，否则「备份的落点」与「实际落点」会分叉。
  */
-function toAbsPath(root: string | null, p: string): string {
+export function toAbsPath(root: string | null, p: string): string {
   const raw = expandHome(p)
   return isAbsolute(raw) ? resolve(raw) : root ? join(root, raw) : resolve(raw)
 }
@@ -867,6 +868,8 @@ async function* walkFiles(
   gitignore = false
 ): AsyncGenerator<{ abs: string; rel: string }> {
   let count = 0
+  // 从上层目录搜下来时跳过凭据目录与密钥文件；搜索根本身就是敏感位置时（闸门已经过用户确认）照常遍历。
+  const skipSensitive = !matchSensitivePath(resolve(root))
   let base: IgnoreLayer[] = []
   if (gitignore) {
     base = await ancestorIgnoreLayers(root)
@@ -891,6 +894,7 @@ async function* walkFiles(
       if (count >= WALK_MAX) return
       const childAbs = join(dir, e.name)
       const childRel = rel ? `${rel}/${e.name}` : e.name
+      if (skipSensitive && matchSensitivePath(childAbs)) continue
       if (e.isDirectory()) {
         if (IGNORE_DIRS.has(e.name)) continue
         if (layers.length && isIgnoredBy(layers, childAbs, true)) continue

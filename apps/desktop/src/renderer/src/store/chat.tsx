@@ -187,6 +187,7 @@ export type ChatBlock =
       args: unknown
       target?: string
       outsideWorkspace?: boolean
+      sensitive?: string
       agent?: string
       parent?: string
       bg?: boolean
@@ -896,6 +897,7 @@ function reduceBlocks(blocks: ChatBlock[], ev: StreamEvent): ChatBlock[] {
         args: ev.args,
         ...(ev.target ? { target: ev.target } : {}),
         ...(ev.outsideWorkspace ? { outsideWorkspace: true } : {}),
+        ...(ev.sensitive ? { sensitive: ev.sensitive } : {}),
         ...(ev.agent ? { agent: ev.agent } : {}),
         ...(ev.parent ? { parent: ev.parent } : {})
       })

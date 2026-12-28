@@ -1,5 +1,6 @@
 import { UNATTENDED_EXCLUDED } from './tool-catalog'
 import { isMcpTool, toolCategory } from './tools'
+import type { SensitiveHit } from './sensitive-paths'
 
 /**
  * 密封无头执行的权限判定（纯函数，无 IPC、可单测）。
@@ -7,7 +8,8 @@ import { isMcpTool, toolCategory } from './tools'
  * 定时任务「创建时批准、执行时零交互」：触发执行时**绝不再弹任何确认**。本函数给出放行/拒绝——
  * 绝不弹窗、绝不挂起；拒绝时给清晰 tool_result 让模型改道（而非整轮硬失败）。定时任务里派出的子智能体同样走这里。
  *
- * 文件读写与命令执行均不设任何限制（2026-10-09 起）；只拒绝「交互/创建类」工具与未知工具名。
+ * 文件读写与命令执行不设限制（2026-10-09 起），但敏感凭据位置除外：交互式回合里它们要用户确认，无人值守时
+ * 无人可问，一律拒绝（见 sensitive-paths.ts）。另拒绝「交互/创建类」工具与未知工具名。
  */
 
 export interface SealedVerdict {
@@ -30,8 +32,15 @@ const SEALED_FORBIDDEN = new Set([...UNATTENDED_EXCLUDED, 'run_subagent', 'send_
 /**
  * 判定密封模式下一次工具调用是否放行：除交互/创建类与未知工具外，一律放行。
  * @param toolName 工具名
+ * @param sensitive 本次调用的路径命中的敏感凭据名单条目（未命中为 null / 缺省）
  */
-export function sealedDecision(toolName: string): SealedVerdict {
+export function sealedDecision(toolName: string, sensitive?: SensitiveHit | null): SealedVerdict {
+  if (sensitive) {
+    return {
+      allowed: false,
+      denyContent: `定时任务在无人值守地自动执行，不能读写敏感凭据位置（${sensitive.label}）。请绕开该路径完成任务，或在结论中说明需要用户手动处理。`
+    }
+  }
   // 交互/创建类：自动执行零交互，且不得再造技能/角色/MCP/任务/子智能体。
   if (SEALED_FORBIDDEN.has(toolName)) {
     return {

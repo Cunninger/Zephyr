@@ -53,7 +53,8 @@ import { sealedDecision } from './sealed'
 import {
   evaluateToolPermission,
   rememberSessionPermission,
-  requestPermission
+  requestPermission,
+  sensitiveToolTarget
 } from './permissions'
 import { HANDOFF_TOOL, stubLongInforms } from './handoff'
 import { dispatchMcpTool } from './mcp'
@@ -1273,7 +1274,7 @@ async function runGatedTool(
   let denyContent = '该操作被安全策略拒绝。'
   if (!interactive) {
     // 密封无头执行（定时任务）：绝不弹窗、绝不挂起——改走纯策略 sealedDecision。
-    const verdict = sealedDecision(tc.name)
+    const verdict = sealedDecision(tc.name, sensitiveToolTarget(tc.name, tc.args, ctx)?.hit)
     allowed = verdict.allowed
     if (!allowed) denyContent = verdict.denyContent
   } else {
@@ -1293,6 +1294,7 @@ async function runGatedTool(
         args: tc.args,
         target: gate.target,
         outsideWorkspace: gate.outsideWorkspace,
+        sensitive: gate.sensitive,
         summary: gate.summary,
         signal: abortSignal,
         evMeta
@@ -1308,7 +1310,7 @@ async function runGatedTool(
         denyContent =
           '用户拒绝了本次操作授权，此工具未执行。请尊重用户的决定，调整方案或向用户说明情况，切勿原样重复发起同一调用。'
       } else if (verdict === 'always') {
-        rememberSessionPermission(sessionId, tc.name, tc.args, gate.inWorkspace)
+        rememberSessionPermission(sessionId, tc.name, tc.args, gate.inWorkspace, gate.sensitivePath)
       }
     }
   }

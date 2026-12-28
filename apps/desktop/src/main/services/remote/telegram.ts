@@ -722,6 +722,7 @@ function promptRendered(v: Exclude<PromptView, { kind: 'ask' }>, act: (v: Action
   if (v.kind === 'perm') {
     const info = [
       v.agent ? `${i('来自子助手')}　${esc(v.agent)}` : '',
+      v.sensitive ? b(`⚠️ 目标是敏感凭据位置（${esc(v.sensitive)}）`) : '',
       v.outsideWorkspace ? b('⚠️ 写入落点在当前已挂载工作区外') : '',
       b(esc(v.summary || v.toolName)),
       v.detail ? `<pre>${esc(clip(v.detail, 2000))}</pre>` : ''
