@@ -1,28 +1,29 @@
 /*
- * 输入框引用卡片（主输入框 Composer 与右侧侧边聊天 SideChatPane 共用）。
- * 全部走 tokens.css 语义变量，自适应明/暗主题与对话字号缩放。
+ * 输入框引用与评论卡片（主输入框 Composer 与右侧侧边聊天 SideChatPane 共用）。
+ * 主输入框采用横向流动的紧凑白底卡片（有评论时：第一行评论正文，第二行缩进带引号的引用原文，右上角悬浮圆形 ×）；
+ * 侧边聊天使用 compact 变体铺满窄列。全部走 tokens.css 语义变量，自适应明/暗主题与字号缩放。
  */
 
 .cf-quotelist {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 8px;
-}
-
-.cf-quotelist > .cf-quotecard {
-  margin-bottom: 0;
-}
-
-.cf-quotecard {
-  display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 8px;
   margin-bottom: 8px;
-  padding: 7px 8px 7px 11px;
-  border-radius: 10px;
+  padding-top: 4px;
+}
+
+.cf-quotecard {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: min(296px, 100%);
+  padding: 7px 12px;
+  border-radius: 12px;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 5%, var(--bg-inset));
+  background: var(--bg-elevated, var(--bg));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
   outline: none;
   cursor: pointer;
   user-select: none;
@@ -32,22 +33,33 @@
     background-color 0.14s ease;
 }
 
+.cf-quotecard--commented {
+  padding: 9px 12px;
+}
+
 .cf-quotecard--compact {
-  margin-bottom: 0;
-  gap: 7px;
-  padding: 6px 7px 6px 9px;
+  display: flex;
+  width: 100%;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
 }
 
 .cf-quotecard:hover {
   border-color: var(--border-strong);
-  background: color-mix(in srgb, var(--accent) 7%, var(--bg-inset));
 }
 
 .cf-quotecard:focus,
 .cf-quotecard:focus-within {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 8%, var(--bg-inset));
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.cf-quotecard__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
 }
 
 .cf-quotecard__mark {
@@ -55,13 +67,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: calc(19px * var(--chat-scale, 1));
-  color: color-mix(in srgb, var(--accent) 72%, var(--fg-muted));
+  color: var(--fg-subtle);
   transition: color 0.14s ease;
-}
-
-.cf-quotecard--compact .cf-quotecard__mark {
-  height: 18px;
 }
 
 .cf-quotecard:focus .cf-quotecard__mark,
@@ -69,114 +76,109 @@
   color: var(--accent);
 }
 
-.cf-quotecard__idx {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  padding: 0 5px;
-  border-radius: 999px;
-  background: #2563eb;
-  color: #ffffff;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.cf-quotecard__body {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+/* 无评论时的单行引用文本 */
 .cf-quotecard__text {
   min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow: hidden;
-  word-break: break-word;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: calc(13px * var(--chat-scale, 1));
-  line-height: 1.46;
-  color: var(--fg-muted);
-}
-
-.cf-quotecard--commented .cf-quotecard__text {
-  -webkit-line-clamp: 1;
-  font-size: calc(12px * var(--chat-scale, 1));
-}
-
-.cf-quotecard__comment {
-  min-width: 0;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  word-break: break-word;
-  font-size: calc(13px * var(--chat-scale, 1));
-  line-height: 1.44;
+  line-height: 1.4;
   color: var(--fg);
 }
 
 .cf-quotecard--compact .cf-quotecard__text {
   font-size: 12.5px;
-  line-height: 1.44;
 }
 
-.cf-quotecard:focus .cf-quotecard__text,
-.cf-quotecard:focus-within .cf-quotecard__text {
+/* 有评论时的第一行：评论正文为主层级 */
+.cf-quotecard__comment {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(13px * var(--chat-scale, 1));
+  font-weight: 500;
+  line-height: 1.4;
   color: var(--fg);
 }
 
+/* 有评论时的第二行：与评论文字左对齐（让出 14px 图标 + 7px 间距），带引号弱化展示引用原文 */
+.cf-quotecard__excerpt {
+  padding-left: 21px;
+  min-width: 0;
+  display: flex;
+}
+
+.cf-quotecard--compact .cf-quotecard__excerpt {
+  padding-left: 20px;
+}
+
+.cf-quotecard__excerpt-inner {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: calc(12px * var(--chat-scale, 1));
+  line-height: 1.42;
+  color: var(--fg-subtle);
+}
+
+/* 右上角悬浮圆形关闭按钮（默认隐藏，悬停或键盘聚焦时浮现） */
 .cf-quotecard__x {
-  flex: none;
+  position: absolute;
+  top: -7px;
+  right: -7px;
   display: grid;
   place-items: center;
-  width: 20px;
-  height: 20px;
-  margin-top: -0.5px;
+  width: 18px;
+  height: 18px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--fg-subtle);
+  border-radius: 999px;
+  background: var(--fg-subtle);
+  color: var(--bg);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
   cursor: pointer;
   opacity: 0;
+  transform: scale(0.86);
   transition:
     opacity 0.12s ease,
-    background-color 0.12s ease,
-    color 0.12s ease;
+    transform 0.12s ease,
+    background-color 0.12s ease;
 }
 
 .cf-quotecard--compact .cf-quotecard__x {
-  width: 18px;
-  height: 18px;
-  margin-top: 0;
+  top: 50%;
+  right: 7px;
+  transform: translateY(-50%) scale(0.92);
 }
 
 .cf-quotecard:hover .cf-quotecard__x,
 .cf-quotecard:focus .cf-quotecard__x,
 .cf-quotecard:focus-within .cf-quotecard__x {
   opacity: 1;
+  transform: scale(1);
+}
+
+.cf-quotecard--compact:hover .cf-quotecard__x,
+.cf-quotecard--compact:focus .cf-quotecard__x,
+.cf-quotecard--compact:focus-within .cf-quotecard__x {
+  transform: translateY(-50%) scale(1);
 }
 
 .cf-quotecard__x:hover {
-  background: var(--bg-hover);
-  color: var(--fg);
-}
-
-.cf-quotecard__x:active {
-  background: var(--bg-active);
+  background: var(--fg);
 }
 
 @media (hover: none) {
   .cf-quotecard__x {
-    opacity: 0.75;
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  .cf-quotecard--compact .cf-quotecard__x {
+    transform: translateY(-50%) scale(1);
   }
 }
 

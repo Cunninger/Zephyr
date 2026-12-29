@@ -958,7 +958,7 @@ export const Composer = memo(function Composer({
             }))}
             onRemove={removePending}
           />
-          {/* 引用与评论卡片（划词评论或右键「引用」）：在附件之后、文字之前；支持多条与键盘选中删除。 */}
+          {/* 引用与评论卡片（划词评论或右键「引用」）：在附件之后、文字之前；横向紧凑卡片，支持多条与键盘选中删除。 */}
           {quotes.length > 0 && (
             <div className="cf-quotelist">
               {quotes.map((item, idx) => (
@@ -967,7 +967,6 @@ export const Composer = memo(function Composer({
                   ref={idx === quotes.length - 1 ? quoteCardRef : undefined}
                   quote={item.quote}
                   comment={item.comment}
-                  index={quotes.length > 1 || item.comment ? idx + 1 : undefined}
                   onRemove={() => {
                     setQuotes((prev) => prev.filter((q) => q.id !== item.id))
                     composer.focus()

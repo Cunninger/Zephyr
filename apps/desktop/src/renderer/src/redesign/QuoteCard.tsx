@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { MessageSquareQuote, X } from 'lucide-react'
+import { MessageSquareText, X } from 'lucide-react'
 import { useI18n } from '../i18n/i18n'
 import { quotePlain } from './ConvMessage'
 import './quote-card.css'
@@ -9,32 +9,22 @@ export interface QuoteCardProps {
   quote: string
   /** 附在该引用上的可选行内评论。 */
   comment?: string
-  /** 多条引用时的序号（1 起）；单条且无评论时不展示序号。 */
-  index?: number
   /** 移除引用并把焦点交还输入框。 */
   onRemove: () => void
   /** 退出卡片选中态并把光标移回输入框最开头（不删除引用）。 */
   onFocusEditorStart: () => void
-  /** 侧边聊天窄盒使用的紧凑尺寸。 */
+  /** 侧边聊天窄盒使用的紧凑尺寸（铺满窄列）。 */
   compact?: boolean
-}
-
-/** 左上角开引号（`“`）矢量字形：跨平台保持一致粗细与基线。 */
-function OpeningQuoteGlyph({ size = 14 }: { size?: number }): React.JSX.Element {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-      <path d="M6.4 3.2C3.9 4.5 2.3 6.8 2.3 9.7c0 1.8 1.1 2.9 2.4 2.9 1.3 0 2.3-1 2.3-2.3 0-1.2-.9-2.1-2.1-2.2.2-1.5 1-2.8 2.3-3.7L6.4 3.2Zm6.8 0c-2.5 1.3-4.1 3.6-4.1 6.5 0 1.8 1.1 2.9 2.4 2.9 1.3 0 2.3-1 2.3-2.3 0-1.2-.9-2.1-2.1-2.2.2-1.5 1-2.8 2.3-3.7l-.8-1.2Z" />
-    </svg>
-  )
 }
 
 /**
  * 输入框内嵌引用/评论卡片：
- * - 点击卡片或从输入框开头按 Backspace / ArrowUp 可聚焦选中（高亮强调色边框与聚焦环）；
- * - 聚焦卡片时按 Backspace / Delete 删除引用并回到输入框；按 ArrowDown / Escape 取消选中并回到输入框开头。
+ * - 无评论时为单行紧凑胶囊（评论图标 + 截断的引用文本）；
+ * - 带评论时为紧凑白底圆角卡片：第一行显示评论正文（视觉主层级），第二行缩进展示带引号的引用原文（弱化次层级）；
+ * - 悬停或键盘聚焦时在右上角浮出圆形关闭按钮；按 Backspace / Delete 删除，ArrowDown / Escape 回到输入框开头。
  */
 export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function QuoteCard(
-  { quote, comment, index, onRemove, onFocusEditorStart, compact = false },
+  { quote, comment, onRemove, onFocusEditorStart, compact = false },
   ref
 ) {
   const { t } = useI18n()
@@ -42,7 +32,7 @@ export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function Quo
   const displayText = quotePlain(quote) || fullText.replace(/\s+/g, ' ').trim()
   const removeLabel = t('cf.quoteRemove')
   const trimmedComment = comment?.trim()
-  const tooltip = trimmedComment ? `${fullText}\n\n${trimmedComment}` : fullText
+  const tooltip = trimmedComment ? `${trimmedComment}\n“${fullText}”` : fullText
 
   return (
     <div
@@ -72,19 +62,21 @@ export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function Quo
         }
       }}
     >
-      {index !== undefined ? (
-        <span className="cf-quotecard__idx" aria-hidden="true">
-          {index}
-        </span>
-      ) : (
+      <div className="cf-quotecard__head">
         <span className="cf-quotecard__mark" aria-hidden="true">
-          {trimmedComment ? <MessageSquareQuote size={compact ? 13 : 14} /> : <OpeningQuoteGlyph size={compact ? 13 : 14} />}
+          <MessageSquareText size={compact ? 13 : 14} strokeWidth={1.85} />
         </span>
+        {trimmedComment ? (
+          <span className="cf-quotecard__comment">{trimmedComment}</span>
+        ) : (
+          <span className="cf-quotecard__text">{displayText}</span>
+        )}
+      </div>
+      {trimmedComment && (
+        <div className="cf-quotecard__excerpt">
+          <span className="cf-quotecard__excerpt-inner">{`“${displayText}”`}</span>
+        </div>
       )}
-      <span className="cf-quotecard__body">
-        <span className="cf-quotecard__text">{displayText}</span>
-        {trimmedComment && <span className="cf-quotecard__comment">{trimmedComment}</span>}
-      </span>
       <button
         type="button"
         tabIndex={-1}
@@ -97,7 +89,7 @@ export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function Quo
           onRemove()
         }}
       >
-        <X size={compact ? 12 : 13} />
+        <X size={11} strokeWidth={2.4} />
       </button>
     </div>
   )
