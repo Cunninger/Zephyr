@@ -3,6 +3,17 @@
  * 全部走 tokens.css 语义变量，自适应明/暗主题与对话字号缩放。
  */
 
+.cf-quotelist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cf-quotelist > .cf-quotecard {
+  margin-bottom: 0;
+}
+
 .cf-quotecard {
   display: flex;
   align-items: flex-start;
@@ -58,8 +69,32 @@
   color: var(--accent);
 }
 
-.cf-quotecard__text {
+.cf-quotecard__idx {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cf-quotecard__body {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cf-quotecard__text {
   min-width: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -69,6 +104,23 @@
   font-size: calc(13px * var(--chat-scale, 1));
   line-height: 1.46;
   color: var(--fg-muted);
+}
+
+.cf-quotecard--commented .cf-quotecard__text {
+  -webkit-line-clamp: 1;
+  font-size: calc(12px * var(--chat-scale, 1));
+}
+
+.cf-quotecard__comment {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-word;
+  font-size: calc(13px * var(--chat-scale, 1));
+  line-height: 1.44;
+  color: var(--fg);
 }
 
 .cf-quotecard--compact .cf-quotecard__text {

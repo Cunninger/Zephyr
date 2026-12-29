@@ -1,5 +1,5 @@
 import { forwardRef } from 'react'
-import { X } from 'lucide-react'
+import { MessageSquareQuote, X } from 'lucide-react'
 import { useI18n } from '../i18n/i18n'
 import { quotePlain } from './ConvMessage'
 import './quote-card.css'
@@ -7,6 +7,10 @@ import './quote-card.css'
 export interface QuoteCardProps {
   /** Markdown 引用原文（`> ` 格式）。 */
   quote: string
+  /** 附在该引用上的可选行内评论。 */
+  comment?: string
+  /** 多条引用时的序号（1 起）；单条且无评论时不展示序号。 */
+  index?: number
   /** 移除引用并把焦点交还输入框。 */
   onRemove: () => void
   /** 退出卡片选中态并把光标移回输入框最开头（不删除引用）。 */
@@ -25,26 +29,28 @@ function OpeningQuoteGlyph({ size = 14 }: { size?: number }): React.JSX.Element 
 }
 
 /**
- * 输入框内嵌引用卡片（Antigravity 风格）：
+ * 输入框内嵌引用/评论卡片：
  * - 点击卡片或从输入框开头按 Backspace / ArrowUp 可聚焦选中（高亮强调色边框与聚焦环）；
  * - 聚焦卡片时按 Backspace / Delete 删除引用并回到输入框；按 ArrowDown / Escape 取消选中并回到输入框开头。
  */
 export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function QuoteCard(
-  { quote, onRemove, onFocusEditorStart, compact = false },
+  { quote, comment, index, onRemove, onFocusEditorStart, compact = false },
   ref
 ) {
   const { t } = useI18n()
   const fullText = quotePlain(quote, true)
   const displayText = quotePlain(quote) || fullText.replace(/\s+/g, ' ').trim()
   const removeLabel = t('cf.quoteRemove')
+  const trimmedComment = comment?.trim()
+  const tooltip = trimmedComment ? `${fullText}\n\n${trimmedComment}` : fullText
 
   return (
     <div
       ref={ref}
       role="group"
       tabIndex={0}
-      className={`cf-quotecard${compact ? ' cf-quotecard--compact' : ''}`}
-      title={fullText}
+      className={`cf-quotecard${compact ? ' cf-quotecard--compact' : ''}${trimmedComment ? ' cf-quotecard--commented' : ''}`}
+      title={tooltip}
       onClick={(e) => {
         if (!(e.target instanceof Element && e.target.closest('.cf-quotecard__x'))) {
           e.currentTarget.focus({ preventScroll: true })
@@ -66,10 +72,19 @@ export const QuoteCard = forwardRef<HTMLDivElement, QuoteCardProps>(function Quo
         }
       }}
     >
-      <span className="cf-quotecard__mark" aria-hidden="true">
-        <OpeningQuoteGlyph size={compact ? 13 : 14} />
+      {index !== undefined ? (
+        <span className="cf-quotecard__idx" aria-hidden="true">
+          {index}
+        </span>
+      ) : (
+        <span className="cf-quotecard__mark" aria-hidden="true">
+          {trimmedComment ? <MessageSquareQuote size={compact ? 13 : 14} /> : <OpeningQuoteGlyph size={compact ? 13 : 14} />}
+        </span>
+      )}
+      <span className="cf-quotecard__body">
+        <span className="cf-quotecard__text">{displayText}</span>
+        {trimmedComment && <span className="cf-quotecard__comment">{trimmedComment}</span>}
       </span>
-      <span className="cf-quotecard__text">{displayText}</span>
       <button
         type="button"
         tabIndex={-1}

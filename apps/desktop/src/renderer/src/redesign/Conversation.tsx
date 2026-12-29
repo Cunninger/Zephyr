@@ -181,8 +181,8 @@ export function Conversation({
   attention: boolean
   /** 输入框预填（一次性、不发送）；null 表示无待预填。 */
   prefill: ComposerPrefill | null
-  /** 请求预填输入框（回滚恢复对话后把该轮原问题放回去）；quote=true 是放进引用条（右键「引用」）。 */
-  onPrefill: (text: string, quote?: boolean) => void
+  /** 请求预填输入框（回滚恢复对话后把该轮原问题放回去）；quote=true 是追加进引用/评论列表（可附 comment）。 */
+  onPrefill: (text: string, quote?: boolean, comment?: string) => void
   /** Composer 消费预填后回调，父层据此置空，避免重挂载时复活旧预填。 */
   onPrefillConsumed: () => void
   /** 划词悬浮条点击「在侧边聊天中提问」：打开右侧侧边面板并把选区引用填进去。 */
@@ -289,6 +289,7 @@ export function Conversation({
 
   // 选择态（按轮删除）：selecting=是否在选择模式；selected=选中的轮下标集合（0 基，与 groupTurns 一致）。
   const [selecting, setSelecting] = useState(false)
+  const [quoteCount, setQuoteCount] = useState(0)
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   // 右键菜单：记录光标位置、命中的轮下标（turn=null 表示未落在某一轮上），以及右键那一刻的选中文字与是否可删。
   // selection 有值 → 提供「复制」「引用」（quote 是右键那一刻按选区算好的引用文本）；canDelete（非流式且有内容）→
@@ -935,7 +936,8 @@ export function Conversation({
             containerRef={scrollRef}
             sessionId={currentSessionId}
             disabled={selecting}
-            onAddToChat={(q) => onPrefill(q, true)}
+            nextIndex={quoteCount + 1}
+            onAddToChat={(q, comment) => onPrefill(q, true, comment)}
             onAskSideChat={onAskSideChat}
           />
         )}
@@ -1039,6 +1041,7 @@ export function Conversation({
           onFork={canForkChat ? stableFork : undefined}
           prefill={prefill}
           onPrefillConsumed={onPrefillConsumed}
+          onQuoteCountChange={setQuoteCount}
         />
       )}
 

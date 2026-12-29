@@ -927,7 +927,9 @@ export function ChatFirstShell(): React.JSX.Element {
                   onUnarchive={() => setArchived(currentSessionId, false)}
                   attention={sessionStates[currentSessionId]?.attention ?? false}
                   prefill={composerPrefill}
-                  onPrefill={(text, quote) => setComposerPrefill({ text, nonce: Date.now(), quote })}
+                  onPrefill={(text, quote, comment) =>
+                    setComposerPrefill({ text, nonce: Date.now(), quote, comment })
+                  }
                   onPrefillConsumed={() => setComposerPrefill(null)}
                   onAskSideChat={sideChat.openWithQuote}
                   members={currentMembers}

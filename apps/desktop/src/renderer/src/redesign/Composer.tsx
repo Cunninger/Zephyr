@@ -31,6 +31,7 @@ import {
   type ComposerTrigger
 } from './composer-editor'
 import { QuoteCard } from './QuoteCard'
+import { createQuoteItem, formatQuotesWithBody, type QuoteItem } from './quote-items'
 import { AttachmentList } from './attachments'
 import type { Persona } from '../mock/extensions'
 import { TodoCapsule } from '../features/chat/Todos'
@@ -57,7 +58,7 @@ import {
 } from '../components/humation'
 import { samePath, DEFAULT_PERSONA_ID, fill, AvatarStack, Avatar } from './shell-common'
 import { GitWidget, WorkspaceMenu } from './GitWidget'
-import { leadingQuote, withQuote, quotePlain } from './ConvMessage'
+import { leadingQuote, quotePlain } from './ConvMessage'
 import { ModelPanel } from './ModelPanel'
 import { ComposerPermControl } from './PermPicker'
 import { ComposerChangesBar, useComposerChangesSummary } from './ComposerChangesBar'
@@ -103,13 +104,13 @@ export interface SlashCommand {
  * 没写完的内容带到 B。只存非空的；不落盘，重启应用后清空。
  * 会话列表据此在其他会话行上显示「[草稿] …」（见 useDraftPreview）：只在进出会话时变动，打字不刷新列表。
  */
-type ComposerDraft = { text: string; pending: Picked[]; quote?: string }
+type ComposerDraft = { text: string; pending: Picked[]; quotes?: QuoteItem[] }
 
 /**
- * 输入框预填（一次性、不发送）：nonce 使相同文本也能重复触发。quote=true 时 text 是引用（`> ` 格式），放进引用条；
- * 否则整体替换输入框（开头的引用拆回引用条，见 leadingQuote）。
+ * 输入框预填（一次性、不发送）：nonce 使相同文本也能重复触发。quote=true 时 text 是引用（`> ` 格式），
+ * 追加进引用/评论列表（可附带 comment）；否则整体替换输入框（开头的引用拆回引用条，见 leadingQuote）。
  */
-export type ComposerPrefill = { text: string; nonce: number; quote?: boolean }
+export type ComposerPrefill = { text: string; nonce: number; quote?: boolean; comment?: string }
 
 const composerDrafts = new Map<string, ComposerDraft>()
 
@@ -162,12 +163,12 @@ export function restoreToComposer(sessionId: string, text: string, attachments: 
     return
   }
   const d = composerDrafts.get(sessionId)
-  const lq = d?.quote ? null : leadingQuote(text)
+  const lq = d?.quotes?.length ? null : leadingQuote(text)
   const body = lq ? lq.rest : text
   setComposerDraft(sessionId, {
     text: d?.text.trim() ? (body ? `${body}\n\n${d.text}` : d.text) : body,
     pending: mergePicked(back, d?.pending ?? []),
-    quote: lq?.quote ?? d?.quote
+    quotes: lq ? [createQuoteItem(lq.quote)] : d?.quotes
   })
 }
 
@@ -280,7 +281,7 @@ export function useDraftPreview(id: string): string | null {
     return (
       d.text.replace(/\s+/g, ' ').trim() ||
       d.pending.map((p) => p.name).join(' ') ||
-      (d.quote ? quotePlain(d.quote) : '') ||
+      (d.quotes?.length ? quotePlain(d.quotes[0].quote) : '') ||
       null
     )
   })
@@ -302,7 +303,8 @@ export const Composer = memo(function Composer({
   onRewind,
   onFork,
   prefill,
-  onPrefillConsumed
+  onPrefillConsumed,
+  onQuoteCountChange
 }: {
   /** 当前会话：输入框里的草稿按它分开保存（见 composerDrafts）。 */
   sessionId: string
@@ -324,6 +326,7 @@ export const Composer = memo(function Composer({
   onFork?: () => Promise<boolean>
   prefill: ComposerPrefill | null
   onPrefillConsumed: () => void
+  onQuoteCountChange?: (count: number) => void
 }): React.JSX.Element {
   const { t, locale } = useI18n()
   const sendKeyMode = useSendKeyMode()
@@ -341,13 +344,16 @@ export const Composer = memo(function Composer({
   const pendingRef = useRef(pending)
   pendingRef.current = pending
   /**
-   * 输入框顶部的引用条（右键「引用」，同 TG 的回复）：存 `> ` 格式的引用，'' = 没有。一次一条，再引用就替换；
-   * 发送时拼在消息开头（见 withQuote），只有引用也能发。随草稿按会话保存。
+   * 输入框顶部的引用与行内评论列表（划词评论或右键「引用」）：支持连续添加多条，发送时按「> 引用\n评论」
+   * 依次拼在消息开头（见 formatQuotesWithBody），只有引用也能发。随草稿按会话保存。
    */
-  const [quote, setQuote] = useState('')
-  const quoteRef = useRef(quote)
-  quoteRef.current = quote
+  const [quotes, setQuotes] = useState<QuoteItem[]>([])
+  const quotesRef = useRef(quotes)
+  quotesRef.current = quotes
   const quoteCardRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    onQuoteCountChange?.(quotes.length)
+  }, [quotes.length, onQuoteCountChange])
   const sessionRef = useRef(sessionId)
   sessionRef.current = sessionId
   // 输入框高度：固定高、不随内容长高，内容多了框内滚动；只能靠顶边手柄拖动调整。
@@ -375,11 +381,11 @@ export const Composer = memo(function Composer({
   useEffect(() => {
     if (!prefill) return
     if (prefill.quote) {
-      setQuote(prefill.text)
+      setQuotes((prev) => [...prev, createQuoteItem(prefill.text, prefill.comment)])
       composer.focusEnd()
     } else {
       const lq = leadingQuote(prefill.text)
-      setQuote(lq ? lq.quote : '')
+      setQuotes(lq ? [createQuoteItem(lq.quote)] : [])
       composer.setText(lq ? lq.rest : prefill.text, true)
     }
     onPrefillConsumed()
@@ -467,7 +473,7 @@ export const Composer = memo(function Composer({
         ? `Message ${name}…`
         : `跟 ${name} 说点什么…`)
   const supported = pending.filter((p) => p.supported)
-  const canSend = Boolean(input.trim()) || supported.length > 0 || Boolean(quote)
+  const canSend = Boolean(input.trim()) || supported.length > 0 || quotes.length > 0
   // 回合进行中有文字、引用或附件：唯一的按键是「发送」（插入当前轮），附件随这条消息一并插入。
   const canInsert = streaming && canSend
   /** 上一次插入的时刻：插入后输入框清空、同一位置随即变成停止键，短时间内不认停止，防双击把任务停掉。 */
@@ -624,18 +630,18 @@ export const Composer = memo(function Composer({
   // 插入当前轮：清空输入框交给主进程，当前步骤结束后送达；没插进去（原因已 toast）就把文字与附件放回（引用回到引用条）。
   const insertNow = (): void => {
     const text = composer.getText()
-    const q = quote
+    const qs = quotes
     const atts = sendable()
     // /compact、/rewind、/fork 是本地指令，回合进行中用不了，也不该当成消息插进去。
-    if ((!text.trim() && !q && !atts.length) || (!q && !atts.length && /^\/(compact|rewind|fork)$/i.test(text.trim())))
+    if ((!text.trim() && !qs.length && !atts.length) || (!qs.length && !atts.length && /^\/(compact|rewind|fork)$/i.test(text.trim())))
       return
-    const full = withQuote(q, text)
+    const full = formatQuotesWithBody(qs, text)
     const sid = sessionId
     insertedAtRef.current = Date.now()
     composer.setText('')
     composer.clearHistory()
     setPending([])
-    setQuote('')
+    setQuotes([])
     void onInsert(full, atts).then((ok) => {
       if (!ok) restoreToComposer(sid, full, atts)
     })
@@ -647,16 +653,16 @@ export const Composer = memo(function Composer({
       return
     }
     const text = composer.getText()
-    const q = quote
+    const qs = quotes
     const atts = sendable()
-    if (!text.trim() && atts.length === 0 && !q) return
+    if (!text.trim() && atts.length === 0 && qs.length === 0) return
     // /rewind 纯渲染层指令：打开回滚面板、不发消息；此刻不可用则原样留在输入框。
     if (text.trim().toLowerCase() === '/rewind' && atts.length === 0) {
       if (onRewind()) composer.setText('')
       return
     }
     // /fork 本地指令：按当前对话全部轮次创建分支并立即切换；先清空输入框防切会话时将 /fork 存为原会话草稿。
-    if (text.trim().toLowerCase() === '/fork' && atts.length === 0 && !q) {
+    if (text.trim().toLowerCase() === '/fork' && atts.length === 0 && qs.length === 0) {
       if (onFork) {
         const sid = sessionId
         composer.setText('')
@@ -676,18 +682,18 @@ export const Composer = memo(function Composer({
     composer.setText('')
     composer.clearHistory()
     setPending([])
-    setQuote('')
-    void onSend(withQuote(q, text), atts).then((sent) => {
+    setQuotes([])
+    void onSend(formatQuotesWithBody(qs, text), atts).then((sent) => {
       // 未发出（未选模型 / 请求失败，原因已 toast）：把草稿放回——但别覆盖用户在此期间新敲的内容；
       // 此间已切到别的会话的，放回原会话的草稿里。
       if (sent) return
       if (sessionRef.current !== sid) {
-        if (!composerDrafts.has(sid)) setComposerDraft(sid, { text, pending: prevPending, quote: q })
+        if (!composerDrafts.has(sid)) setComposerDraft(sid, { text, pending: prevPending, quotes: qs.length ? qs : undefined })
         return
       }
       if (!composer.getText()) composer.setText(text)
       setPending((cur) => (cur.length ? cur : prevPending))
-      setQuote((cur) => cur || q)
+      setQuotes((cur) => (cur.length ? cur : qs))
     })
   }
 
@@ -717,11 +723,11 @@ export const Composer = memo(function Composer({
       }
     }
     // 引用卡片键盘交互（组字期间已在 composer-editor 层过滤）：
-    // 空输入按 Backspace / Delete 直接移除引用；非空且光标折叠在开头按 Backspace / ArrowUp（联想未开）选中引用卡片。
-    if (quote && plain) {
+    // 空输入按 Backspace / Delete 直接移除末尾一条引用；非空且光标折叠在开头按 Backspace / ArrowUp（联想未开）选中末尾引用卡片。
+    if (quotes.length > 0 && plain) {
       if ((key === 'backspace' || key === 'delete') && ctx.empty) {
         e.preventDefault()
-        setQuote('')
+        setQuotes((prev) => prev.slice(0, -1))
         return true
       }
       if ((key === 'backspace' || (key === 'up' && !slashOpen)) && ctx.atStart) {
@@ -731,7 +737,7 @@ export const Composer = memo(function Composer({
       }
     }
     // 双击 Esc（仅空输入框、无待发附件时）打开回滚面板；联想浮层开着时 Esc 已在上面被它吃掉。
-    if (key === 'escape' && plain && !input.trim() && pending.length === 0 && !quote && !streaming) {
+    if (key === 'escape' && plain && !input.trim() && pending.length === 0 && quotes.length === 0 && !streaming) {
       const now = Date.now()
       if (now - lastEscRef.current <= 500) {
         lastEscRef.current = 0
@@ -812,12 +818,13 @@ export const Composer = memo(function Composer({
     composer.setText(draft?.text ?? '')
     composer.clearHistory()
     setPending(draft?.pending ?? [])
-    setQuote(draft?.quote ?? '')
+    setQuotes(draft?.quotes ?? [])
     return () => {
       const text = composer.getText()
       const kept = pendingRef.current
-      const q = quoteRef.current
-      if (text.trim() || kept.length || q) setComposerDraft(sessionId, { text, pending: kept, quote: q || undefined })
+      const qs = quotesRef.current
+      if (text.trim() || kept.length || qs.length)
+        setComposerDraft(sessionId, { text, pending: kept, quotes: qs.length ? qs : undefined })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId])
@@ -830,8 +837,8 @@ export const Composer = memo(function Composer({
         setPending((cur) => mergePicked(attachments, cur))
         if (!text.trim()) return
         // 开头的引用放回引用条；引用条里已有（用户新放的）就留在文字里，不覆盖。
-        const lq = quoteRef.current ? null : leadingQuote(text)
-        if (lq) setQuote(lq.quote)
+        const lq = quotesRef.current.length ? null : leadingQuote(text)
+        if (lq) setQuotes([createQuoteItem(lq.quote)])
         const body = lq ? lq.rest : text
         const cur = composer.getText()
         composer.setText(cur.trim() ? (body ? `${body}\n\n${cur}` : cur) : body, true)
@@ -951,17 +958,24 @@ export const Composer = memo(function Composer({
             }))}
             onRemove={removePending}
           />
-          {/* 引用卡片（右键「引用」或划词「引用」）：在附件之后、文字之前；支持点击或键盘选中后删除。 */}
-          {quote && (
-            <QuoteCard
-              ref={quoteCardRef}
-              quote={quote}
-              onRemove={() => {
-                setQuote('')
-                composer.focus()
-              }}
-              onFocusEditorStart={() => composer.focusStart()}
-            />
+          {/* 引用与评论卡片（划词评论或右键「引用」）：在附件之后、文字之前；支持多条与键盘选中删除。 */}
+          {quotes.length > 0 && (
+            <div className="cf-quotelist">
+              {quotes.map((item, idx) => (
+                <QuoteCard
+                  key={item.id}
+                  ref={idx === quotes.length - 1 ? quoteCardRef : undefined}
+                  quote={item.quote}
+                  comment={item.comment}
+                  index={quotes.length > 1 || item.comment ? idx + 1 : undefined}
+                  onRemove={() => {
+                    setQuotes((prev) => prev.filter((q) => q.id !== item.id))
+                    composer.focus()
+                  }}
+                  onFocusEditorStart={() => composer.focusStart()}
+                />
+              ))}
+            </div>
           )}
           {/* 输入区：Lexical 接管的 contentEditable（子节点归编辑器管，React 不渲染内容）；占位提示叠在其上。 */}
           <div className="cf-draft" style={{ height: boxH }}>
